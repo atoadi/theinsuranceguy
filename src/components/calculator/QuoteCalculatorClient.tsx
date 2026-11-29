@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useMemo, useState, useEffect } from "react";
-import { ShieldCheck, AlertCircle, MessageCircle, SlidersHorizontal, CheckCircle2, MapPin } from "lucide-react";
-import type { CalculatorData } from "@/lib/calculator-data";
+import { ShieldCheck, AlertCircle, MessageCircle, SlidersHorizontal, CheckCircle2, MapPin, Copy, Check } from "lucide-react";
+import { ANCHOR_VARIANTS, IDV_SLOPES, type CalculatorData } from "@/lib/calculator-data";
 
 interface Props {
   data: CalculatorData;
@@ -73,6 +73,72 @@ const RTO_PREFIX_MAP: Record<string, string> = {
   KL01: "Thiruvananthapuram",
 };
 
+const PLAN_ADDONS: Record<string, { label: string; addons: string[] }> = {
+  "XEV 9S|base": {
+    label: "SILVER",
+    addons: [
+      "Repair of Glass, Plastic, Fiber & Rubber Parts",
+      "Daily Allowance Plus",
+      "Legal Liability to Paid Driver (IMT 28)",
+      "Emergency Medical Expenses (in 3+3)",
+    ],
+  },
+  "XEV 9S|top": {
+    label: "E-SAPPHIRE++",
+    addons: [
+      "Zero Depreciation (Nil Dep)",
+      "Return to Invoice (RTI)",
+      "Electrical Surge / Battery Secure",
+      "Tyre Secure",
+      "Consumable Expenses",
+      "Daily Allowance Plus",
+      "Emergency Transport & Hotel Expenses",
+      "Key Replacement",
+      "Loss of Personal Belongings",
+      "Repair of Glass, Plastic, Fiber & Rubber",
+      "Emergency Medical Expenses",
+      "Road Side Assistance (24x7 RSA)",
+      "Legal Liability to Paid Driver (IMT 28)",
+    ],
+  },
+  "XUV 7XO|base": {
+    label: "PEARL +",
+    addons: [
+      "Zero Depreciation (Nil Dep)",
+      "Engine Secure",
+      "Consumable Expenses",
+      "Daily Allowance Plus",
+      "Emergency Transport & Hotel Expenses",
+      "Key Replacement",
+      "Loss of Personal Belongings",
+      "Repair of Glass, Plastic, Fiber & Rubber",
+      "Emergency Medical Expenses",
+      "Misfuelling Cover",
+      "Road Side Assistance (24x7 RSA)",
+      "Legal Liability to Paid Driver (IMT 28)",
+    ],
+  },
+  "XUV 7XO|top": {
+    label: "SAPPHIRE ++",
+    addons: [
+      "Zero Depreciation (Nil Dep)",
+      "Return to Invoice (RTI)",
+      "Engine Secure",
+      "Tyre Secure",
+      "Consumable Expenses",
+      "Daily Allowance Plus",
+      "Emergency Transport & Hotel Expenses",
+      "Key Replacement",
+      "Loss of Personal Belongings",
+      "Repair of Glass, Plastic, Fiber & Rubber",
+      "Emergency Medical Expenses",
+      "Misfuelling Cover",
+      "Road Side Assistance (24x7 RSA)",
+      "Legal Liability to Paid Driver (IMT 28)",
+    ],
+  },
+};
+
 function resolveRtoInput(raw: string): string | null {
   const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!code) return null;
@@ -80,7 +146,8 @@ function resolveRtoInput(raw: string): string | null {
   if (RTO_PREFIX_MAP[code]) return RTO_PREFIX_MAP[code];
   const prefix4 = code.slice(0, 4);
   if (RTO_PREFIX_MAP[prefix4]) return RTO_PREFIX_MAP[prefix4];
-  return "UNLISTED";
+  if (code.length >= 4) return "UNLISTED";
+  return null;
 }
 
 function formatINR(n: number): string {
@@ -120,7 +187,7 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
   const [tenure, setTenure] = useState<"1+3" | "3+3">("3+3");
   const [plan, setPlan] = useState<"base" | "top">("top");
   const [engineDeductible, setEngineDeductible] = useState<"with" | "without">("with");
-  const [cibil, setCibil] = useState<"with" | "without">("with");
+  const [copied, setCopied] = useState(false);
 
   // Keep dependent dropdowns valid
   useEffect(() => {
@@ -140,43 +207,51 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
     [data.vehicles, make, model, variant, variants]
   );
 
+  const anchorVehicle = useMemo(
+    () => data.vehicles.find((v) => v.model === model && v.variant === ANCHOR_VARIANTS[model]) || activeVehicle,
+    [data.vehicles, model, activeVehicle]
+  );
+
   const [customIdv, setCustomIdv] = useState<number>(activeVehicle?.default_idv || 0);
+  const [idvInput, setIdvInput] = useState<string>(String(activeVehicle?.default_idv || ""));
+
   useEffect(() => {
     if (activeVehicle?.default_idv) {
       setCustomIdv(activeVehicle.default_idv);
+      setIdvInput(String(activeVehicle.default_idv));
     }
   }, [activeVehicle]);
 
-  const resolvedCityFromText = useMemo(() => resolveRtoInput(rtoText), [rtoText]);
-  const effectiveCity = resolvedCityFromText || city;
-  const isUnlistedCity = effectiveCity === "UNLISTED";
+  // Sync RTO text -> City dropdown directly so there is never a mismatch
+  const handleRtoChange = (val: string) => {
+    setRtoText(val);
+    const resolved = resolveRtoInput(val);
+    if (resolved) {
+      setCity(resolved);
+    }
+  };
 
+  const handleCityChange = (val: string) => {
+    setCity(val);
+    setRtoText("");
+  };
+
+  const isUnlistedCity = city === "UNLISTED";
+
+  // Match exact variant first, otherwise fall back to model anchor row and scale by IDV
   const quoteRow = useMemo(() => {
     if (isUnlistedCity) return null;
+    const exact = data.quotes.find(
+      (q) => q.make === make && q.model === model && q.variant === variant && q.city === city
+    );
+    if (exact) return exact;
     return (
       data.quotes.find(
-        (q) => q.make === make && q.model === model && q.variant === variant && q.city === effectiveCity
+        (q) => q.make === make && q.model === model && q.variant === ANCHOR_VARIANTS[model] && q.city === city
       ) || null
     );
-  }, [data.quotes, make, model, variant, effectiveCity, isUnlistedCity]);
+  }, [data.quotes, make, model, variant, city, isUnlistedCity]);
 
-  const cibilCase = useMemo(() => {
-    if (isUnlistedCity) return null;
-    return (
-      data.specialCases.find(
-        (s) =>
-          s.make === make &&
-          s.model === model &&
-          s.variant === variant &&
-          s.city === effectiveCity &&
-          s.case_type.toLowerCase() === "no cibil"
-      ) || null
-    );
-  }, [data.specialCases, make, model, variant, effectiveCity, isUnlistedCity]);
-
-  const hasCibilOption = Boolean(cibilCase);
-
-  // Check if Without Engine Deductible exists for current tenure & plan
   const noDedPrice = useMemo(() => {
     if (!quoteRow || plan !== "top") return null;
     return tenure === "1+3" ? quoteRow.top_1_3_no_ded : quoteRow.top_3_3_no_ded;
@@ -190,7 +265,6 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
 
   const hasBothDeductibles = Boolean(withDedPrice && noDedPrice);
 
-  // Auto-select valid plan/deductible when switching model or city
   useEffect(() => {
     if (!quoteRow) return;
     const baseAvail = tenure === "1+3" ? quoteRow.base_1_3 : quoteRow.base_3_3;
@@ -204,102 +278,76 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
     else if (withDedPrice && !noDedPrice) setEngineDeductible("with");
   }, [withDedPrice, noDedPrice]);
 
-  // Base price at Default IDV
-  const defaultIdvPrice = useMemo(() => {
+  const anchorPrice = useMemo(() => {
     if (!quoteRow) return null;
-    if (hasCibilOption && cibil === "without" && cibilCase) {
-      if (tenure === "1+3") return plan === "base" ? cibilCase.base_1_3 : cibilCase.top_1_3;
-      return plan === "base" ? cibilCase.base_3_3 : cibilCase.top_3_3;
-    }
     if (engineDeductible === "without" && noDedPrice) return noDedPrice;
     return withDedPrice || noDedPrice;
-  }, [quoteRow, hasCibilOption, cibil, cibilCase, tenure, plan, engineDeductible, noDedPrice, withDedPrice]);
+  }, [quoteRow, engineDeductible, noDedPrice, withDedPrice]);
 
-  // Piecewise linear IDV scaling if Min & Max IDV points exist for this Model + City + Plan
-  const minIdvCase = useMemo(
-    () =>
-      data.specialCases.find(
-        (s) =>
-          s.make === make &&
-          s.model === model &&
-          s.variant === variant &&
-          s.city === effectiveCity &&
-          s.case_type.toLowerCase().startsWith("min idv")
-      ) || null,
-    [data.specialCases, make, model, variant, effectiveCity]
-  );
-
-  const maxIdvCase = useMemo(
-    () =>
-      data.specialCases.find(
-        (s) =>
-          s.make === make &&
-          s.model === model &&
-          s.variant === variant &&
-          s.city === effectiveCity &&
-          s.case_type.toLowerCase().startsWith("max idv")
-      ) || null,
-    [data.specialCases, make, model, variant, effectiveCity]
-  );
-
-  const canAdjustIdv = Boolean(
-    activeVehicle?.min_idv &&
-      activeVehicle?.default_idv &&
-      activeVehicle?.max_idv &&
-      minIdvCase &&
-      maxIdvCase &&
-      plan === "top" &&
-      defaultIdvPrice
-  );
-
+  // Compute quote for ANY RTO & ANY variant using verified IDV slopes
   const finalQuote = useMemo(() => {
-    if (!defaultIdvPrice) return null;
-    if (!canAdjustIdv || !activeVehicle?.min_idv || !activeVehicle?.default_idv || !activeVehicle?.max_idv) {
-      return defaultIdvPrice;
+    if (!anchorPrice || !anchorVehicle?.default_idv || !activeVehicle) return null;
+    const slopeObj = IDV_SLOPES[model];
+    if (!slopeObj) return anchorPrice;
+
+    const baseSlope = tenure === "1+3" ? slopeObj.tenure_1_3 : slopeObj.tenure_3_3;
+    // Base plan has fewer IDV-linked add-ons (~65% of Top plan's IDV sensitivity)
+    const effectiveSlope = plan === "top" ? baseSlope : baseSlope * 0.65;
+
+    const deltaIdv = customIdv - anchorVehicle.default_idv;
+    return Math.max(1000, Math.round(anchorPrice + deltaIdv * effectiveSlope));
+  }, [anchorPrice, anchorVehicle, activeVehicle, model, tenure, plan, customIdv]);
+
+  const handleIdvSlider = (val: number) => {
+    setCustomIdv(val);
+    setIdvInput(String(val));
+  };
+
+  const handleIdvInput = (raw: string) => {
+    setIdvInput(raw);
+    const num = Number(raw.replace(/[^0-9]/g, ""));
+    if (Number.isFinite(num) && activeVehicle?.min_idv && activeVehicle?.max_idv) {
+      const clamped = Math.min(activeVehicle.max_idv, Math.max(activeVehicle.min_idv, num));
+      setCustomIdv(clamped);
     }
-    const minP = tenure === "1+3" ? minIdvCase?.top_1_3 : minIdvCase?.top_3_3;
-    const maxP = tenure === "1+3" ? maxIdvCase?.top_1_3 : maxIdvCase?.top_3_3;
-    if (!minP || !maxP) return defaultIdvPrice;
+  };
 
-    const minIdv = activeVehicle.min_idv;
-    const defIdv = activeVehicle.default_idv;
-    const maxIdv = activeVehicle.max_idv;
-
-    if (customIdv <= defIdv) {
-      const ratio = (customIdv - minIdv) / (defIdv - minIdv);
-      return minP + ratio * (defaultIdvPrice - minP);
-    } else {
-      const ratio = (customIdv - defIdv) / (maxIdv - defIdv);
-      return defaultIdvPrice + ratio * (maxP - defaultIdvPrice);
+  const handleIdvBlur = () => {
+    if (activeVehicle?.min_idv && activeVehicle?.max_idv) {
+      const num = Number(idvInput.replace(/[^0-9]/g, "")) || activeVehicle.default_idv || activeVehicle.min_idv;
+      const clamped = Math.min(activeVehicle.max_idv, Math.max(activeVehicle.min_idv, num));
+      setCustomIdv(clamped);
+      setIdvInput(String(clamped));
     }
-  }, [defaultIdvPrice, canAdjustIdv, activeVehicle, minIdvCase, maxIdvCase, tenure, customIdv]);
+  };
 
-  const claimsBadge = tenure === "1+3" ? activeVehicle?.claims_1_3 : activeVehicle?.claims_3_3;
-  const clusterInfo = data.rtoClusters.find((c) => c.city_cluster === effectiveCity);
+  const planDetails = PLAN_ADDONS[`${model}|${plan}`];
 
-  const whatsappText = encodeURIComponent(
-    `Hi TheInsuranceGuy, I checked the quote calculator for:\n` +
-      `Car: ${make} ${model} (${variant})\n` +
-      `RTO / City: ${rtoText ? `${rtoText.toUpperCase()} (${effectiveCity})` : effectiveCity}\n` +
-      `Plan: ${tenure} | ${plan === "top" ? "Top (Sapphire++ / E-Sapphire++)" : "Base"}\n` +
-      `IDV: ${formatINR(customIdv)}\n` +
-      `Estimated Quote: ${finalQuote ? formatINR(finalQuote) : "Requesting custom quote"}\n` +
-      `Please share the official PDF breakup.`
-  );
+  const summaryText =
+    `Car: ${make} ${model} (${variant})\n` +
+    `City / RTO: ${rtoText ? `${rtoText.toUpperCase()} (${city === "UNLISTED" ? "Unlisted" : city})` : city}\n` +
+    `Plan: ${tenure === "1+3" ? "1 Yr OD + 3 Yrs TP" : "3 Yrs OD + 3 Yrs TP"} | ${planDetails?.label || plan}\n` +
+    `IDV: ${formatINR(customIdv)}\n` +
+    `Estimated Quote: ${finalQuote ? formatINR(finalQuote) : "Custom quote needed"}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT: INPUTS */}
         <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 md:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="text-2xl font-serif text-emerald-900">Configure Your Car</h2>
-              <p className="text-sm text-slate-500">TATA AIG New Car Indicative Quote • No phone number required</p>
-            </div>
-            <span className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-              {data.source === "google_sheets" ? "Live Sheet Sync" : "Verified Rates"}
-            </span>
+          <div className="border-b border-slate-100 pb-4">
+            <h2 className="text-2xl font-serif text-emerald-900">Configure Your Car</h2>
+            <p className="text-sm text-slate-500">Pick your model, variant, and city to see a real breakup.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -342,19 +390,19 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
               ))}
             </select>
             {activeVehicle?.specs && (
-              <p className="text-xs text-slate-500 mt-1.5">{activeVehicle.specs}</p>
+              <p className="text-xs text-slate-500 mt-1.5">
+                {activeVehicle.specs}
+                {activeVehicle.ex_showroom ? ` • Ex-Showroom: ${formatINR(activeVehicle.ex_showroom)}` : ""}
+              </p>
             )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">City / RTO Cluster</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">City</label>
               <select
                 value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
-                  setRtoText("");
-                }}
+                onChange={(e) => handleCityChange(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800 focus:border-emerald-600 focus:outline-none"
               >
                 {cities.map((c) => (
@@ -365,25 +413,19 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Or Type RTO Code (e.g. GJ01, HR26)</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Or Type RTO Code</label>
               <div className="relative">
                 <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                 <input
                   type="text"
                   value={rtoText}
-                  onChange={(e) => setRtoText(e.target.value)}
-                  placeholder="Optional: GJ-01, KA-04, HR-26"
+                  onChange={(e) => handleRtoChange(e.target.value)}
+                  placeholder="e.g. GJ-01, KA-04, HR-26"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-3 text-sm font-semibold text-slate-800 uppercase placeholder:normal-case focus:border-emerald-600 focus:outline-none"
                 />
               </div>
             </div>
           </div>
-
-          {!isUnlistedCity && clusterInfo && (
-            <p className="text-xs text-emerald-700 bg-emerald-50 rounded-xl px-4 py-2.5">
-              <strong>{effectiveCity} Cluster</strong> covers: {clusterInfo.covered_rto_codes}
-            </p>
-          )}
 
           {/* TENURE & PLAN */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
@@ -420,7 +462,7 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
                       : "bg-white text-slate-600 border-slate-200 hover:border-emerald-400"
                   }`}
                 >
-                  Base (Silver / Pearl+)
+                  {model === "XEV 9S" ? "Silver" : "Pearl +"}
                 </button>
                 <button
                   type="button"
@@ -437,115 +479,83 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
                       : "bg-white text-slate-600 border-slate-200 hover:border-emerald-400"
                   }`}
                 >
-                  Top (Sapphire++)
+                  {model === "XEV 9S" ? "E-Sapphire++" : "Sapphire ++"}
                 </button>
               </div>
             </div>
           </div>
 
-          {/* CONDITIONAL TOGGLES */}
-          {(hasBothDeductibles || hasCibilOption) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-              {hasBothDeductibles && (
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Engine Protect</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEngineDeductible("with")}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border ${
-                        engineDeductible === "with"
-                          ? "bg-slate-900 text-white border-slate-900"
-                          : "bg-white text-slate-600 border-slate-200"
-                      }`}
-                    >
-                      With Deductible
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEngineDeductible("without")}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border ${
-                        engineDeductible === "without"
-                          ? "bg-slate-900 text-white border-slate-900"
-                          : "bg-white text-slate-600 border-slate-200"
-                      }`}
-                    >
-                      Without Deductible
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {hasCibilOption && (
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">CIBIL Score Status</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setCibil("with")}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border ${
-                        cibil === "with"
-                          ? "bg-slate-900 text-white border-slate-900"
-                          : "bg-white text-slate-600 border-slate-200"
-                      }`}
-                    >
-                      With CIBIL
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCibil("without")}
-                      className={`py-2 px-3 rounded-xl text-xs font-bold border ${
-                        cibil === "without"
-                          ? "bg-slate-900 text-white border-slate-900"
-                          : "bg-white text-slate-600 border-slate-200"
-                      }`}
-                    >
-                      Without CIBIL
-                    </button>
-                  </div>
-                </div>
-              )}
+          {/* ENGINE PROTECT TOGGLE (ONLY WHEN BOTH OPTIONS EXIST) */}
+          {hasBothDeductibles && (
+            <div className="pt-2 border-t border-slate-100">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Engine Protect Option</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEngineDeductible("with")}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold border ${
+                    engineDeductible === "with"
+                      ? "bg-slate-900 text-white border-slate-900"
+                      : "bg-white text-slate-600 border-slate-200"
+                  }`}
+                >
+                  With Deductible
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEngineDeductible("without")}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold border ${
+                    engineDeductible === "without"
+                      ? "bg-slate-900 text-white border-slate-900"
+                      : "bg-white text-slate-600 border-slate-200"
+                  }`}
+                >
+                  Without Deductible
+                </button>
+              </div>
             </div>
           )}
 
-          {/* IDV SLIDER */}
-          {activeVehicle?.default_idv && (
-            <div className="pt-2 border-t border-slate-100">
-              <div className="flex items-center justify-between mb-2">
+          {/* IDV SLIDER + DIRECT NUMBER INPUT */}
+          {activeVehicle?.min_idv && activeVehicle?.default_idv && activeVehicle?.max_idv && (
+            <div className="pt-2 border-t border-slate-100 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   Insured Declared Value (IDV)
                 </label>
-                <span className="text-sm font-bold text-emerald-800">{formatINR(customIdv)}</span>
-              </div>
-              {canAdjustIdv && activeVehicle.min_idv && activeVehicle.max_idv ? (
-                <>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-slate-400 font-semibold">₹</span>
                   <input
-                    type="range"
-                    min={activeVehicle.min_idv}
-                    max={activeVehicle.max_idv}
-                    step={1000}
-                    value={customIdv}
-                    onChange={(e) => setCustomIdv(Number(e.target.value))}
-                    className="w-full accent-emerald-700"
+                    type="text"
+                    inputMode="numeric"
+                    value={idvInput}
+                    onChange={(e) => handleIdvInput(e.target.value)}
+                    onBlur={handleIdvBlur}
+                    className="w-32 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-bold text-emerald-900 text-right focus:border-emerald-600 focus:outline-none"
                   />
-                  <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                    <span>Min: {formatINR(activeVehicle.min_idv)}</span>
-                    <button
-                      type="button"
-                      onClick={() => setCustomIdv(activeVehicle.default_idv!)}
-                      className="text-emerald-700 font-semibold hover:underline"
-                    >
-                      Reset Default ({formatINR(activeVehicle.default_idv)})
-                    </button>
-                    <span>Max: {formatINR(activeVehicle.max_idv)}</span>
-                  </div>
-                </>
-              ) : (
-                <p className="text-xs text-slate-500">
-                  Quoted at standard Default IDV ({formatINR(activeVehicle.default_idv)}). Need a custom IDV? Message us on WhatsApp.
-                </p>
-              )}
+                </div>
+              </div>
+              <input
+                type="range"
+                min={activeVehicle.min_idv}
+                max={activeVehicle.max_idv}
+                step={1}
+                value={customIdv}
+                onChange={(e) => handleIdvSlider(Number(e.target.value))}
+                className="w-full accent-emerald-700"
+              />
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>Min: {formatINR(activeVehicle.min_idv)}</span>
+                <button
+                  type="button"
+                  onClick={() => handleIdvSlider(activeVehicle.default_idv!)}
+                  className="text-emerald-700 font-semibold hover:underline"
+                >
+                  Reset Default ({formatINR(activeVehicle.default_idv)})
+                </button>
+                <span>Max: {formatINR(activeVehicle.max_idv)}</span>
+              </div>
             </div>
           )}
         </div>
@@ -553,22 +563,19 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
         {/* RIGHT: RESULT CARD */}
         <div className="lg:col-span-5 bg-emerald-950 text-white rounded-3xl p-6 md:p-8 shadow-xl sticky top-28 space-y-6">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">TATA AIG Indicative Quote</span>
-            {claimsBadge && claimsBadge !== "Standard" && (
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-                {claimsBadge}
-              </span>
-            )}
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">
+              {planDetails?.label || "Estimated Quote"}
+            </span>
           </div>
 
           {isUnlistedCity || !finalQuote ? (
-            <div className="bg-emerald-900/60 border border-emerald-700/60 rounded-2xl p-5 space-y-3">
+            <div className="bg-emerald-900/60 border border-emerald-700/60 rounded-2xl p-5 space-y-2">
               <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-base">Custom Quote Required for This RTO</p>
+                  <p className="font-bold text-base">Let&apos;s pull your exact RTO quote</p>
                   <p className="text-sm text-emerald-200 mt-1">
-                    We haven&apos;t pre-loaded verified rates for this exact RTO/selection yet. Tap below to get an exact quote in 2 minutes—no guesswork.
+                    We&apos;re still adding instant online pricing for this RTO. Drop us a message on WhatsApp and we&apos;ll send your exact breakup in a couple of minutes.
                   </p>
                 </div>
               </div>
@@ -584,37 +591,48 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
             </div>
           )}
 
-          <div className="space-y-2.5 text-sm border-t border-emerald-800/80 pt-4">
-            <div className="flex items-center gap-2 text-emerald-100">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Zero Depreciation + Return to Invoice (RTI)</span>
+          {/* INCLUDED ADD-ONS LIST */}
+          {planDetails && (
+            <div className="border-t border-emerald-800/80 pt-4 space-y-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                Included Add-Ons ({planDetails.addons.length})
+              </p>
+              <div className="grid grid-cols-1 gap-1.5 max-h-56 overflow-y-auto pr-1 text-xs">
+                {planDetails.addons.map((addon) => (
+                  <div key={addon} className="flex items-center gap-2 text-emerald-100">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>{addon}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-emerald-100">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Consumables, Tyre Secure &amp; Key Replacement</span>
-            </div>
-            <div className="flex items-center gap-2 text-emerald-100">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>
-                {model === "XEV 9S" ? "Electrical Surge / Battery Secure" : `Engine Secure (${engineDeductible === "without" ? "Without Deductible" : "With Deductible"})`}
-              </span>
-            </div>
-          </div>
+          )}
 
-          <a
-            href={`https://wa.me/?text=${whatsappText}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold py-3.5 px-6 rounded-2xl transition shadow-lg"
-          >
-            <MessageCircle className="w-5 h-5" />
-            Get Official PDF Breakup on WhatsApp
-          </a>
+          <div className="space-y-2.5">
+            <a
+              href="https://wa.me/message/STEVTRHZLMTPJ1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold py-3.5 px-6 rounded-2xl transition shadow-lg"
+            >
+              <MessageCircle className="w-5 h-5" />
+              Get Official Breakup on WhatsApp
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="w-full flex items-center justify-center gap-2 bg-emerald-900/70 hover:bg-emerald-900 text-emerald-100 text-xs font-semibold py-2.5 px-4 rounded-xl border border-emerald-800 transition"
+            >
+              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+              {copied ? "Copied Quote Summary!" : "Copy Quote Summary to Paste in WhatsApp"}
+            </button>
+          </div>
 
           <div className="flex items-start gap-2 text-[11px] text-emerald-300/80 leading-relaxed">
             <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
-              Indicative estimate based on latest verified insurer tariff. Final payable premium is subject to exact RTO/pincode, CIBIL (where applicable), and underwriting.
+              Estimated figure based on current insurer rates. Final payable premium is confirmed on the official policy PDF before you pay.
             </span>
           </div>
         </div>
