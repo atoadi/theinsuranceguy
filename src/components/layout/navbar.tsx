@@ -38,6 +38,7 @@ const Navbar = () => {
 
   const navLinks: NavLink[] = [
     { name: 'Private Car', href: '/private-car' },
+    { name: 'Calculator', href: '/calculator' },
     { name: 'Warranty', href: '/warranty' },
     { name: 'Garages', href: '/garages' },
     { name: 'Resources', href: '/resources' },
