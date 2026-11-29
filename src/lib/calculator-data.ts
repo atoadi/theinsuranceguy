@@ -128,7 +128,7 @@ const FALLBACK_VEHICLES: VehicleRow[] = [
 ];
 
 const FALLBACK_QUOTES: QuoteRow[] = [
-  { insurer: "TATA AIG", make: "MAHINDRA & MAHINDRA", model: "XEV 9S", variant: V_XEV_ANCHOR, city: "Ahmedabad", base_1_3: 67403, top_1_3: 99509, base_3_3: 102309, top_3_3: 183984, top_1_3_no_ded: null, top_3_3_no_ded: null, notes: "" },
+  { insurer: "TATA AIG", make: "MAHINDRA & MAHINDRA", model: "XEV 9S", variant: V_XEV_ANCHOR, city: "Ahmedabad", base_1_3: 67403, top_1_3: 100434, base_3_3: 122159, top_3_3: 203834, top_1_3_no_ded: null, top_3_3_no_ded: null, notes: "Defaulted to Without-CIBIL safe quote" },
   { insurer: "TATA AIG", make: "MAHINDRA & MAHINDRA", model: "XEV 9S", variant: V_XEV_ANCHOR, city: "Bangalore", base_1_3: 50846, top_1_3: 83878, base_3_3: 55992, top_3_3: 137666, top_1_3_no_ded: null, top_3_3_no_ded: null, notes: "" },
   { insurer: "TATA AIG", make: "MAHINDRA & MAHINDRA", model: "XEV 9S", variant: V_XEV_ANCHOR, city: "Chennai", base_1_3: 50846, top_1_3: 82952, base_3_3: 55992, top_3_3: 137666, top_1_3_no_ded: null, top_3_3_no_ded: null, notes: "" },
   { insurer: "TATA AIG", make: "MAHINDRA & MAHINDRA", model: "XEV 9S", variant: V_XEV_ANCHOR, city: "Delhi NCR", base_1_3: 50846, top_1_3: 83878, base_3_3: 55992, top_3_3: 137666, top_1_3_no_ded: null, top_3_3_no_ded: null, notes: "" },
