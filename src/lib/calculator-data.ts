@@ -61,14 +61,19 @@ export const ANCHOR_VARIANTS: Record<string, string> = {
   "XUV 7XO": "AX7 DIESEL 2.2L TURBO AT 7 STR",
 };
 
-// Verified IDV slopes (₹ change per ₹1 IDV, incl. 18% GST) by Model & Cluster
-export const IDV_SLOPES: Record<string, Record<string, { tenure_1_3: number; tenure_3_3: number }>> = {
+// Verified IDV slopes (₹ change per ₹1 IDV, incl. 18% GST) by Model, Cluster, Tenure & Plan
+export const IDV_SLOPES: Record<
+  string,
+  Record<string, { base_1_3: number; top_1_3: number; base_3_3: number; top_3_3: number }>
+> = {
   "XEV 9S": {
-    Ahmedabad: { tenure_1_3: 0.026008, tenure_3_3: 0.06333 },
-    DEFAULT: { tenure_1_3: 0.0199184, tenure_3_3: 0.0389972 },
+    Ahmedabad: { base_1_3: 0.0169, top_1_3: 0.026008, base_3_3: 0.0412, top_3_3: 0.06333 },
+    DEFAULT: { base_1_3: 0.0129, top_1_3: 0.0199184, base_3_3: 0.0253, top_3_3: 0.0389972 },
   },
   "XUV 7XO": {
-    DEFAULT: { tenure_1_3: 0.039114, tenure_3_3: 0.04045 },
+    Ahmedabad: { base_1_3: 0.0317892, top_1_3: 0.0375712, base_3_3: 0.0297038, top_3_3: 0.0389078 },
+    Bangalore: { base_1_3: 0.0221132, top_1_3: 0.0274232, base_3_3: 0.039437, top_3_3: 0.048641 },
+    DEFAULT: { base_1_3: 0.0221132, top_1_3: 0.0274232, base_3_3: 0.0297038, top_3_3: 0.0389078 },
   },
 };
 

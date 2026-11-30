@@ -284,7 +284,7 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
     return withDedPrice || noDedPrice;
   }, [quoteRow, engineDeductible, noDedPrice, withDedPrice]);
 
-  // Compute quote for ANY RTO & ANY variant using verified cluster-specific IDV slopes
+  // Compute quote for ANY RTO & ANY variant using verified cluster-specific OD% + Add-on% slopes
   const finalQuote = useMemo(() => {
     if (!anchorPrice || !anchorVehicle?.default_idv || !activeVehicle) return null;
     const modelSlopes = IDV_SLOPES[model];
@@ -292,12 +292,26 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
     const slopeObj = modelSlopes[city] || modelSlopes.DEFAULT;
     if (!slopeObj) return anchorPrice;
 
-    const baseSlope = tenure === "1+3" ? slopeObj.tenure_1_3 : slopeObj.tenure_3_3;
-    // Base plan has fewer IDV-linked add-ons (~65% of Top plan's IDV sensitivity)
-    const effectiveSlope = plan === "top" ? baseSlope : baseSlope * 0.65;
+    const effectiveSlope =
+      tenure === "1+3"
+        ? plan === "top"
+          ? slopeObj.top_1_3
+          : slopeObj.base_1_3
+        : plan === "top"
+          ? slopeObj.top_3_3
+          : slopeObj.base_3_3;
 
     const deltaIdv = customIdv - anchorVehicle.default_idv;
-    return Math.max(1000, Math.round(anchorPrice + deltaIdv * effectiveSlope));
+    // XUV 7XO TA20 Daily Allowance Plus jumps from ₹1,150 to ₹2,000 (+₹1,003 incl. GST) above ₹20L IDV
+    let ta20Step = 0;
+    if (model === "XUV 7XO") {
+      const anchorAbove20L = anchorVehicle.default_idv > 2000000;
+      const customAbove20L = customIdv > 2000000;
+      if (customAbove20L && !anchorAbove20L) ta20Step = 1003;
+      else if (!customAbove20L && anchorAbove20L) ta20Step = -1003;
+    }
+
+    return Math.max(1000, Math.round(anchorPrice + deltaIdv * effectiveSlope + ta20Step));
   }, [anchorPrice, anchorVehicle, activeVehicle, model, city, tenure, plan, customIdv]);
 
   const handleIdvSlider = (val: number) => {
