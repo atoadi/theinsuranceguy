@@ -6,6 +6,7 @@ import "../globals.css";
 import Navbar from "@/components/layout/navbar";
 import Footer from "@/components/layout/Footer";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+import MetaPixel from "@/components/analytics/MetaPixel";
 
 // FIX 1: Add 'swap' to prevent render blocking
 const outfit = Outfit({
@@ -94,6 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased bg-white text-slate-900 overflow-x-hidden">
         {/* ANALYTICS ENGINES */}
         <GoogleAnalytics />
+        <MetaPixel />
         <Analytics />
 
         {/* FIX 2: REMOVED DUPLICATE SpeedInsights here, keeping only the one at bottom */}
