@@ -61,10 +61,15 @@ export const ANCHOR_VARIANTS: Record<string, string> = {
   "XUV 7XO": "AX7 DIESEL 2.2L TURBO AT 7 STR",
 };
 
-// Verified IDV slopes from GJ-01 Min/Default/Max portal quotes (₹ change per ₹1 IDV)
-export const IDV_SLOPES: Record<string, { tenure_1_3: number; tenure_3_3: number }> = {
-  "XEV 9S": { tenure_1_3: 0.026008, tenure_3_3: 0.06333 },
-  "XUV 7XO": { tenure_1_3: 0.039114, tenure_3_3: 0.04045 },
+// Verified IDV slopes (₹ change per ₹1 IDV, incl. 18% GST) by Model & Cluster
+export const IDV_SLOPES: Record<string, Record<string, { tenure_1_3: number; tenure_3_3: number }>> = {
+  "XEV 9S": {
+    Ahmedabad: { tenure_1_3: 0.026008, tenure_3_3: 0.06333 },
+    DEFAULT: { tenure_1_3: 0.0199184, tenure_3_3: 0.0389972 },
+  },
+  "XUV 7XO": {
+    DEFAULT: { tenure_1_3: 0.039114, tenure_3_3: 0.04045 },
+  },
 };
 
 const V_XEV_ANCHOR = ANCHOR_VARIANTS["XEV 9S"];
@@ -97,7 +102,21 @@ const FALLBACK_VEHICLES: VehicleRow[] = [
   // XEV 9S All Variants
   makeVehicle("XEV 9S", "PACK ONE ABOVE 59KWH 7 STR", 1995000, "BATTERY | 59 kWh | 7 Seater | SUV"),
   makeVehicle("XEV 9S", "PACK ONE ABOVE 79KWH 7 STR", 2195000, "BATTERY | 79 kWh | 7 Seater | SUV"),
-  makeVehicle("XEV 9S", "PACK TWO ABOVE 70KWH 7 STR", 2445000, "BATTERY | 70 kWh | 7 Seater | SUV"),
+  {
+    make: "MAHINDRA & MAHINDRA",
+    model: "XEV 9S",
+    variant: "PACK TWO ABOVE 70KWH NCH 7 STR",
+    ex_showroom: null,
+    min_idv: 2004215,
+    default_idv: 2379750,
+    max_idv: 2783633,
+    ew_12m: null,
+    ew_24m: null,
+    ew_36m: null,
+    claims_1_3: "Standard",
+    claims_3_3: "Standard",
+    specs: "BATTERY | 70 kWh (No Charger) | 7 Seater | SUV",
+  },
   makeVehicle("XEV 9S", "PACK TWO ABOVE 79KWH 7 STR", 2545000, "BATTERY | 79 kWh | 7 Seater | SUV"),
   makeVehicle("XEV 9S", "PACK THREE 79KWH 7 STR", 2735000, "BATTERY | 79 kWh | 7 Seater | SUV"),
   makeVehicle("XEV 9S", "PACK THREE ABOVE 79KWH 7 STR", 2945000, "BATTERY | 79 kWh | 7 Seater | SUV"),

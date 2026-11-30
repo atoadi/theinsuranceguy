@@ -284,10 +284,12 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
     return withDedPrice || noDedPrice;
   }, [quoteRow, engineDeductible, noDedPrice, withDedPrice]);
 
-  // Compute quote for ANY RTO & ANY variant using verified IDV slopes
+  // Compute quote for ANY RTO & ANY variant using verified cluster-specific IDV slopes
   const finalQuote = useMemo(() => {
     if (!anchorPrice || !anchorVehicle?.default_idv || !activeVehicle) return null;
-    const slopeObj = IDV_SLOPES[model];
+    const modelSlopes = IDV_SLOPES[model];
+    if (!modelSlopes) return anchorPrice;
+    const slopeObj = modelSlopes[city] || modelSlopes.DEFAULT;
     if (!slopeObj) return anchorPrice;
 
     const baseSlope = tenure === "1+3" ? slopeObj.tenure_1_3 : slopeObj.tenure_3_3;
@@ -296,7 +298,7 @@ export default function QuoteCalculatorClient({ data, initialModel, initialCity 
 
     const deltaIdv = customIdv - anchorVehicle.default_idv;
     return Math.max(1000, Math.round(anchorPrice + deltaIdv * effectiveSlope));
-  }, [anchorPrice, anchorVehicle, activeVehicle, model, tenure, plan, customIdv]);
+  }, [anchorPrice, anchorVehicle, activeVehicle, model, city, tenure, plan, customIdv]);
 
   const handleIdvSlider = (val: number) => {
     setCustomIdv(val);
