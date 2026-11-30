@@ -154,7 +154,7 @@ export default function NewCarAuditClient() {
             </div>
 
             <h1 className="font-serif text-4xl sm:text-5xl font-bold text-emerald-950 leading-[1.12] tracking-tight">
-              Your Dealer Quoted ₹1,00,000+?{' '}
+              Buying an XEV 9S or XUV 7XO?{' '}
               <span className="text-emerald-700 italic">Check the Real Math.</span>
             </h1>
 
@@ -162,8 +162,9 @@ export default function NewCarAuditClient() {
               Showroom quotes often bundle hidden markups while quietly skipping{' '}
               <strong className="text-slate-900">Return to Invoice (RTI)</strong>,{' '}
               <strong className="text-slate-900">Engine Secure</strong>, or{' '}
-              <strong className="text-slate-900">Tyre Cover</strong>. Send your car &amp; RTO—get an official,
-              line-by-line <strong className="text-slate-900">Tata AIG / IndusInd</strong> policy breakup on WhatsApp in 10 minutes.
+              <strong className="text-slate-900">Battery &amp; Charger Cover</strong>. Share your model &amp; RTO—get an
+              official, line-by-line <strong className="text-slate-900">Tata AIG / IndusInd</strong> policy breakup on
+              WhatsApp in 10 minutes.
             </p>
 
             {/* Quick Trust Pills */}
@@ -182,30 +183,33 @@ export default function NewCarAuditClient() {
               </div>
             </div>
 
-            {/* Real Seltos Proof Card */}
+            {/* Real XEV 9S & XUV 7XO Proof Card */}
             <div className="bg-emerald-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-emerald-900">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">
-                  Real Quote Benchmark • Kia Seltos GTX(O) 7DCT
+                  Verified Tata AIG Benchmarks • Metro &amp; Tier-1 Cities
                 </span>
-                <span className="text-xs bg-emerald-900 text-emerald-200 px-3 py-1 rounded-full border border-emerald-800">
-                  IDV ₹18,98,072 • GJ-01
-                </span>
+                <Link
+                  href="/calculator"
+                  className="text-xs bg-emerald-900 hover:bg-emerald-800 text-emerald-200 px-3 py-1 rounded-full border border-emerald-700 transition"
+                >
+                  Open Live Calculator →
+                </Link>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="bg-emerald-900/50 rounded-2xl p-4 border border-emerald-800/80">
-                  <p className="text-xs text-emerald-300 font-semibold uppercase">1+3 Pearl+ (Zero Dep + Engine)</p>
-                  <p className="text-3xl font-serif font-bold text-white mt-1">₹78,681</p>
+                  <p className="text-xs text-emerald-300 font-semibold uppercase">Mahindra XEV 9S (Pack 3 Above 79kWh)</p>
+                  <p className="text-3xl font-serif font-bold text-white mt-1">₹83,878</p>
                   <p className="text-xs text-emerald-200/80 mt-2">
-                    Includes Zero Dep, Engine Secure, Consumables, Key Replacement, Emergency Transport &amp; 3-Yr TP.
+                    1+3 Top Plan (Mumbai/Delhi/BLR/Pune/Hyd) • Base from ₹50,846 • 3+3 Full Shield ₹1,37,666.
                   </p>
                 </div>
                 <div className="bg-emerald-900/50 rounded-2xl p-4 border border-amber-500/40">
-                  <p className="text-xs text-amber-300 font-semibold uppercase">3+3 Sapphire++ (Full Shield + RTI)</p>
-                  <p className="text-3xl font-serif font-bold text-white mt-1">₹86,206</p>
+                  <p className="text-xs text-amber-300 font-semibold uppercase">Mahindra XUV 7XO (AX7 Diesel AT)</p>
+                  <p className="text-3xl font-serif font-bold text-white mt-1">₹84,238</p>
                   <p className="text-xs text-emerald-200/80 mt-2">
-                    Adds Return to Invoice (₹4,555) + Tyre Secure (₹5,466) on top of full Zero Dep &amp; Engine Secure.
+                    1+3 Top No-Deductible (Mumbai/Delhi/BLR) • Base from ₹72,398 • 3+3 Full Shield ₹1,07,857.
                   </p>
                 </div>
               </div>
@@ -235,7 +239,7 @@ export default function NewCarAuditClient() {
                       <input
                         type="text"
                         required
-                        placeholder="e.g. Kia Seltos GTX(O) / Creta SX(O)"
+                        placeholder="e.g. Mahindra XEV 9S / XUV 7XO AX7"
                         value={formData.carModel}
                         onChange={(e) => setFormData({ ...formData, carModel: e.target.value })}
                         className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
