@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
@@ -44,6 +44,15 @@ export default function TpInsuranceClient() {
   const [email, setEmail] = useState('');
   const [policyStatus, setPolicyStatus] = useState<PolicyStatus>('Active / Expiring Soon');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('type')?.toLowerCase() === '4w') {
+        setVehicleType('4W');
+      }
+    }
+  }, []);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
@@ -113,10 +122,9 @@ export default function TpInsuranceClient() {
           event_category: 'tp_insurance',
           event_label: `${vehicleType}_${policyStatus}`,
         });
-        const adsSendTo = process.env.NEXT_PUBLIC_GOOGLE_ADS_TP_SEND_TO;
-        if (adsSendTo) {
-          gtag('event', 'conversion', { send_to: adsSendTo });
-        }
+        const adsSendTo =
+          process.env.NEXT_PUBLIC_GOOGLE_ADS_TP_SEND_TO || 'AW-16621002141/-0fkCPr3ksMdEJ27wfU9';
+        gtag('event', 'conversion', { send_to: adsSendTo });
       }
 
       await handleCopy();

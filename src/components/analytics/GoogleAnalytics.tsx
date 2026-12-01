@@ -2,29 +2,25 @@
 
 import Script from 'next/script';
 
-export default function GoogleAnalytics() {
-  // Access the environment variable
-  const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+const GOOGLE_ADS_ID = 'AW-16621002141';
 
-  // Safety check: Don't render the scripts if the ID is missing
-  if (!GA_MEASUREMENT_ID) return null;
+export default function GoogleAnalytics() {
+  const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  const primaryId = GA_MEASUREMENT_ID || GOOGLE_ADS_ID;
+
   return (
     <>
       <Script
         strategy="afterInteractive"
-        src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} // REPLACE THIS
+        src={`https://www.googletagmanager.com/gtag/js?id=${primaryId}`}
       />
-      <Script
-        id="google-analytics"
-        strategy="afterInteractive"
-      >
+      <Script id="google-analytics" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
-          gtag('config', '${GA_MEASUREMENT_ID}', {
-            page_path: window.location.pathname,
-          });
+          ${GA_MEASUREMENT_ID ? `gtag('config', '${GA_MEASUREMENT_ID}', { page_path: window.location.pathname });` : ''}
+          gtag('config', '${GOOGLE_ADS_ID}');
         `}
       </Script>
     </>
