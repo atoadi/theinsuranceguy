@@ -22,16 +22,16 @@ import { trackMetaEvent } from '@/components/analytics/MetaPixel';
 const WHATSAPP_FALLBACK_URL = 'https://wa.me/message/STEVTRHZLMTPJ1';
 
 const TWO_WHEELER_TARIFFS = [
-  { cc: 'Up to 75cc', premium: '₹538' },
-  { cc: '75cc – 150cc (Activa, Shine, Pulsar 125)', premium: '₹714' },
-  { cc: '150cc – 350cc (Classic 350, Apache, FZ)', premium: '₹1,366' },
-  { cc: 'Above 350cc (Himalayan 450, 650 Twins)', premium: '₹2,804' },
+  { cc: 'Up to 75cc', premium: '₹635', base: '₹538 + GST' },
+  { cc: '75cc – 150cc (Activa, Access, Shine)', premium: '₹843', base: '₹714 + GST' },
+  { cc: '150cc – 350cc (Classic 350, Apache)', premium: '₹1,612', base: '₹1,366 + GST' },
+  { cc: 'Above 350cc (Himalayan 450, 650 Twins)', premium: '₹3,309', base: '₹2,804 + GST' },
 ];
 
 const FOUR_WHEELER_TARIFFS = [
-  { cc: 'Up to 1000cc (Alto, WagonR, Tiago)', premium: '₹2,094' },
-  { cc: '1000cc – 1500cc (Swift, Creta, Nexon, City)', premium: '₹3,416' },
-  { cc: 'Above 1500cc (XUV700, Scorpio-N, Innova)', premium: '₹7,897' },
+  { cc: 'Up to 1000cc (Alto, WagonR, Tiago)', premium: '₹2,471', base: '₹2,094 + GST' },
+  { cc: '1000cc – 1500cc (Swift, Creta, Nexon)', premium: '₹4,031', base: '₹3,416 + GST' },
+  { cc: 'Above 1500cc (XUV700, Scorpio-N, Innova)', premium: '₹9,318', base: '₹7,897 + GST' },
 ];
 
 type VehicleType = '2W' | '4W';
@@ -41,6 +41,7 @@ export default function TpInsuranceClient() {
   const [vehicleType, setVehicleType] = useState<VehicleType>('2W');
   const [regNumber, setRegNumber] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
+  const [email, setEmail] = useState('');
   const [policyStatus, setPolicyStatus] = useState<PolicyStatus>('Active / Expiring Soon');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -58,6 +59,7 @@ export default function TpInsuranceClient() {
       `• Reg Number: ${cleanReg}`,
       `• Policy Status: ${policyStatus}`,
       `• WhatsApp: ${cleanPhone}`,
+      ...(email.trim() ? [`• Email: ${email.trim()}`] : []),
     ].join('\n');
 
   const getWhatsAppUrl = () => {
@@ -90,7 +92,7 @@ export default function TpInsuranceClient() {
     setSubmitting(true);
     try {
       await sendTelegramLead({
-        email: `${cleanPhone}@tp-insurance.theinsuranceguy.in`,
+        email: email.trim() || `${cleanPhone}@tp-insurance.theinsuranceguy.in`,
         whatsapp: cleanPhone,
         makeModel: `${vehicleType === '2W' ? '2W' : '4W'} TP — ${cleanReg}`,
         variant: `TP Instant | ${policyStatus}`,
@@ -171,7 +173,7 @@ export default function TpInsuranceClient() {
             <div className="bg-emerald-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-emerald-900">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <span className="text-xs font-bold uppercase tracking-widest text-emerald-300">
-                  Official IRDAI Third-Party Tariff (+18% GST)
+                  Final IRDAI TP Prices (Incl. 18% GST)
                 </span>
                 <span className="text-xs bg-emerald-900 text-emerald-200 px-3 py-1 rounded-full border border-emerald-700">
                   PAN India (Excl. HR, RJ, MP, CG)
@@ -187,7 +189,10 @@ export default function TpInsuranceClient() {
                     {TWO_WHEELER_TARIFFS.map((row) => (
                       <li key={row.cc} className="flex justify-between gap-2 border-b border-emerald-800/60 pb-1.5 last:border-0 last:pb-0">
                         <span className="text-emerald-200/90">{row.cc}</span>
-                        <span className="font-bold text-white shrink-0">{row.premium}</span>
+                        <span className="text-right shrink-0">
+                          <span className="font-bold text-white block">{row.premium}</span>
+                          <span className="text-[10px] text-emerald-300/75">{row.base}</span>
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -201,7 +206,10 @@ export default function TpInsuranceClient() {
                     {FOUR_WHEELER_TARIFFS.map((row) => (
                       <li key={row.cc} className="flex justify-between gap-2 border-b border-emerald-800/60 pb-1.5 last:border-0 last:pb-0">
                         <span className="text-emerald-200/90">{row.cc}</span>
-                        <span className="font-bold text-white shrink-0">{row.premium}</span>
+                        <span className="text-right shrink-0">
+                          <span className="font-bold text-white block">{row.premium}</span>
+                          <span className="text-[10px] text-emerald-300/75">{row.base}</span>
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -305,6 +313,20 @@ export default function TpInsuranceClient() {
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
                       className="w-full px-4 py-3.5 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    />
+                  </div>
+
+                  {/* Optional Email */}
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      Email for Policy Copy <span className="text-slate-400 font-normal normal-case">(Optional)</span>
+                    </label>
+                    <input
+                      type="email"
+                      placeholder="you@example.com (for official insurer PDF)"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
                     />
                   </div>
 
