@@ -199,8 +199,8 @@ export default async function CityGaragePage({ params }: Props) {
             </div>
             <h2 className="text-xl font-serif text-slate-900 mb-2">Network audit in progress</h2>
             <p className="text-slate-400 text-sm max-w-sm mx-auto">
-              We're manually verifying Tata AIG and ICICI Lombard tie-ups in {cityDisplay}.
-              Book a consultation — we'll call you before you file any claim.
+              We're verifying authorized dealer workshops in {cityDisplay}.
+              Book a consultation — we'll confirm cashless support before you file any claim.
             </p>
           </div>
         )}
