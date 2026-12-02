@@ -59,7 +59,7 @@ export default function ModelRtoRequestCard() {
             <p className="text-sm text-slate-600 leading-relaxed">
               We&apos;re adding new models and RTO benchmarks every week based on buyer demand. Drop your car + RTO
               below—we&apos;ll prioritize adding it to the calculator and (if you share WhatsApp) send your official
-              Tata AIG / IndusInd breakup directly.
+              curated breakup directly.
             </p>
           </div>
 

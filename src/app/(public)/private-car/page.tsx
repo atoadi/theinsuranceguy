@@ -1,62 +1,124 @@
 "use client";
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CheckCircle, AlertTriangle, Shield, ChevronRight } from 'lucide-react';
+import {
+  CheckCircle2,
+  ShieldCheck,
+  ChevronRight,
+  Car,
+  Fuel,
+  KeyRound,
+  Zap,
+  Droplets,
+  Wrench,
+  MessageCircle,
+} from 'lucide-react';
 import Link from 'next/link';
 
 const TABS = [
   { id: 'new', label: 'New Car' },
-  { id: 'renewal', label: 'Renewal' },
-  { id: 'used', label: 'Used Car' }
-];
+  { id: 'used', label: 'Used Car' },
+  { id: 'rollover', label: 'Rollover / Renewal' },
+] as const;
 
-const CONTENT = {
+type TabId = (typeof TABS)[number]['id'];
+
+const CONTENT: Record<
+  TabId,
+  {
+    title: string;
+    desc: string;
+    features: { bold: string; text: string }[];
+    cta: string;
+    href: string;
+  }
+> = {
   new: {
-    title: "New Car Protection",
-    desc: "Dealers bundle 'junk covers' to inflate premiums. We strip the fat and double the protection.",
+    title: 'New Car Protection',
+    desc: 'Dealerships quote inflated lump sums while quietly skipping high-value riders. Get an official line-by-line policy built for 100% claim protection.',
     features: [
-      { bold: "Return to Invoice", text: "Get the full on-road price if stolen, not just IDV." },
-      { bold: "Zero Depreciation", text: "100% payout on all parts, including airbags and plastic." },
-      { bold: "Engine Protect", text: "Essential for water damage cover." }
+      { bold: 'Return to Invoice (RTI)', text: 'Receive full on-road invoice value (including RTO & GST) in total loss or theft.' },
+      { bold: 'Zero Depreciation + Consumables', text: '100% payout on fiber, glass, metal, nuts, bolts, engine oil & coolant.' },
+      { bold: 'Engine & Battery Protect', text: 'Protects against monsoon hydrostatic lock and EV high-voltage battery water ingress.' },
     ],
-    cta: "Get New Car Options",
-    mode: "new"
-  },
-  renewal: {
-    title: "Renewal Audit",
-    desc: "Insurers often reduce your IDV too much to lower premiums. This hurts you during a total loss.",
-    features: [
-      { bold: "NCB Recovery", text: "Did you claim last year? We might still save your bonus." },
-      { bold: "IDV Correction", text: "We manually adjust IDV to reflect real market value." },
-      { bold: "Add-on Shuffle", text: "Remove useless roadside assist if you already have it." }
-    ],
-    cta: "Audit My Renewal",
-    mode: "renewal"
+    cta: 'Compare New Car Options',
+    href: '/calculator',
   },
   used: {
-    title: "Used Car Shield",
-    desc: "The previous owner's policy is dangerous. It likely has hidden deductibles you don't know about.",
+    title: 'Used Car Shield',
+    desc: 'Buying a pre-owned car? Never blindly trust the previous owner’s leftover policy—hidden deductibles or wrong NCB declarations can void claims.',
     features: [
-      { bold: "Ownership Transfer", text: "We handle the policy name transfer paperwork." },
-      { bold: "Claim History Check", text: "We verify if the car was crashed before you bought it." },
-      { bold: "Unlock Zero Dep", text: "Yes, we can add Zero Dep to used cars up to 7 years old." }
+      { bold: 'RC & Policy Transfer Support', text: 'Smooth endorsement paperwork so your name and NCB match your RC.' },
+      { bold: 'Pre-Existing Damage Inspection', text: 'Guided inspection so there are zero surprises when a claim arises.' },
+      { bold: 'Unlock Zero Dep (Up to 7 Yrs)', text: 'Eligible pre-owned cars get Zero Depreciation & Consumables protection.' },
     ],
-    cta: "Shield Used Car",
-    mode: "used"
-  }
+    cta: 'Get Used Car Quote',
+    href: '/diamond-wizard?mode=used',
+  },
+  rollover: {
+    title: 'Rollover & Renewal Audit',
+    desc: 'Switching insurers or renewing? Most apps slash your IDV just to look cheap—leaving you lakhs short during a major loss.',
+    features: [
+      { bold: 'IDV & NCB Calibration', text: 'Verify true market IDV and protect your 20%–50% No Claim Bonus.' },
+      { bold: 'Strip Useless Duplicate Covers', text: 'Skip redundant RSA or duplicate ₹15L PA cover if you already hold one.' },
+      { bold: 'Zero Telemarketer Spam', text: 'One dedicated advisor on WhatsApp—never sold to 20 call centers.' },
+    ],
+    cta: 'Audit My Renewal',
+    href: '/diamond-wizard?mode=renewal',
+  },
 };
 
+const MISSED_COVERS = [
+  {
+    icon: Car,
+    title: 'Daily Allowance Plus',
+    desc: 'Pays a daily cash/cab allowance while your car sits at the workshop for approved repairs—so you aren’t stranded.',
+  },
+  {
+    icon: Fuel,
+    title: 'Misfuelling Cover',
+    desc: 'Accidentally filled petrol in a diesel tank (or vice versa)? Covers fuel system flushing and pump damage.',
+  },
+  {
+    icon: Droplets,
+    title: 'Engine & Hydrostatic Lock',
+    desc: 'Base policies reject flood-seized engines as consequential damage. Engine Secure covers pistons, rods & crankshaft.',
+  },
+  {
+    icon: Zap,
+    title: 'EV Battery & Charger Cover',
+    desc: 'Covers water ingress, short-circuit & accidental damage to EV battery packs and home wallbox chargers.',
+  },
+  {
+    icon: KeyRound,
+    title: 'Key, Lock & Tyre/Rim Secure',
+    desc: 'Smart key fobs and alloy/run-flat tyres cost ₹25,000–₹75,000+. Covered without losing your base NCB.',
+  },
+  {
+    icon: Wrench,
+    title: 'Consumables + NCB Protect',
+    desc: 'Pays for oils, coolants, AC gas & fasteners during repairs, and preserves your 20%–50% NCB after an eligible claim.',
+  },
+];
+
 export default function PrivateCarPage() {
-  const [activeTab, setActiveTab] = useState<'new' | 'renewal' | 'used'>('new');
+  const [activeTab, setActiveTab] = useState<TabId>('new');
+  const current = CONTENT[activeTab];
 
   return (
     <main className="pt-20 min-h-screen bg-slate-50">
-      
-      {/* HERO SECTION */}
-      <section className="text-center pt-24 pb-16 px-6 bg-white border-b border-slate-100">
-        <h1 className="text-5xl md:text-7xl font-serif text-emerald-900 mb-6">Expert Guidance.</h1>
-        <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed">
-          Don't just "buy insurance." Build a fortress around your financial liability.
+      {/* HERO */}
+      <section className="text-center pt-20 pb-14 px-6 bg-white border-b border-slate-100">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold uppercase tracking-wider mb-5">
+          <ShieldCheck className="w-4 h-4 text-emerald-700" />
+          Curated Car Insurance • Zero Spam Advisory
+        </div>
+        <h1 className="text-4xl md:text-7xl font-serif text-emerald-950 mb-6 tracking-tight">
+          Car Insurance, Built Right.
+        </h1>
+        <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
+          Whether it&apos;s a brand-new SUV, a pre-owned buy, or an annual rollover—we strip dealer padding and build
+          policies that actually pay out at claim time.
         </p>
 
         {/* GLIDER NAV */}
@@ -64,16 +126,16 @@ export default function PrivateCarPage() {
           {TABS.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`relative z-10 px-6 md:px-8 py-3 rounded-full font-bold text-sm transition-colors duration-200 whitespace-nowrap ${
-                activeTab === tab.id ? "text-white" : "text-slate-500 hover:text-emerald-700"
+                activeTab === tab.id ? 'text-white' : 'text-slate-500 hover:text-emerald-700'
               }`}
             >
               {activeTab === tab.id && (
                 <motion.div
                   layoutId="glider"
                   className="absolute inset-0 bg-emerald-700 rounded-full shadow-lg shadow-emerald-900/20"
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 30 }}
                 />
               )}
               <span className="relative z-20">{tab.label}</span>
@@ -82,86 +144,92 @@ export default function PrivateCarPage() {
         </div>
       </section>
 
-      {/* DYNAMIC CONTENT AREA */}
-      <section className="py-20 px-6">
+      {/* DYNAMIC TAB CARD */}
+      <section className="py-14 px-6">
         <div className="max-w-4xl mx-auto">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-              className="bg-white rounded-[40px] p-8 md:p-14 border border-slate-200 shadow-xl"
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.25 }}
+              className="bg-white rounded-[32px] border border-slate-200 p-8 md:p-12 shadow-sm"
             >
-              {/* FLEX COLUMN ON MOBILE, ROW ON DESKTOP */}
-              <div className="flex flex-col md:flex-row gap-12 items-start">
-                
-                {/* LEFT: TEXT */}
-                <div className="flex-1">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full text-[10px] font-black uppercase tracking-widest mb-6 border border-emerald-100">
-                    <Shield size={12} /> Expert Recommendation
+              <h2 className="text-3xl font-serif text-emerald-950 mb-3">{current.title}</h2>
+              <p className="text-slate-600 mb-8 leading-relaxed">{current.desc}</p>
+
+              <div className="space-y-4 mb-10">
+                {current.features.map((f) => (
+                  <div key={f.bold} className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <p className="text-sm text-slate-700">
+                      <strong className="text-slate-900">{f.bold}:</strong> {f.text}
+                    </p>
                   </div>
-                  <h2 className="text-3xl md:text-4xl font-serif text-slate-900 mb-4">
-                    {CONTENT[activeTab].title}
-                  </h2>
-                  <p className="text-slate-500 leading-relaxed text-lg mb-8">
-                    {CONTENT[activeTab].desc}
-                  </p>
+                ))}
+              </div>
 
-                  <ul className="space-y-6 mb-10">
-                    {CONTENT[activeTab].features.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-4 group">
-                        <div className="mt-1 shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                           <CheckCircle size={14} />
-                        </div>
-                        <span className="text-slate-600 text-base leading-snug">
-                          <strong className="text-slate-900 font-bold block mb-1">{item.bold}</strong> 
-                          {item.text}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Link 
-                    href={`/diamond-wizard?mode=${CONTENT[activeTab].mode}`} 
-                    className="inline-flex items-center gap-2 bg-emerald-900 text-white font-bold px-8 py-4 rounded-xl hover:bg-emerald-800 hover:-translate-y-1 transition-all shadow-xl shadow-emerald-900/10 w-full md:w-auto justify-center"
-                  >
-                    {CONTENT[activeTab].cta} <ChevronRight size={18} />
-                  </Link>
-                </div>
-
-                {/* RIGHT: THE WARNING BOX */}
-                <div className="w-full md:w-72 bg-slate-50 rounded-2xl p-6 border border-slate-200 shrink-0">
-                  <div className="flex items-center gap-2 text-amber-600 font-bold text-xs uppercase tracking-widest mb-4">
-                    <AlertTriangle size={14} /> Warning
-                  </div>
-                  <p className="text-sm font-bold text-slate-900 mb-2">Standard Policy Gaps</p>
-                  <p className="text-xs text-slate-500 mb-6 leading-relaxed">
-                    Buying directly from a portal often defaults to "Standard IDV" which is 15% lower than what you should get.
-                  </p>
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Tyre Cut</span>
-                      <span className="text-red-500 font-bold">Rejected</span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Key Loss</span>
-                      <span className="text-red-500 font-bold">Rejected</span>
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Rat Bite</span>
-                      <span className="text-red-500 font-bold">50% Ded.</span>
-                    </div>
-                    <div className="pt-3 border-t border-slate-200 text-center">
-                      <span className="text-xs font-bold text-emerald-700">We Cover All This.</span>
-                    </div>
-                  </div>
-                </div>
-
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href={current.href}
+                  className="flex-1 min-w-[220px] py-4 px-6 bg-emerald-700 text-white font-bold rounded-xl hover:bg-emerald-800 transition flex items-center justify-center gap-2"
+                >
+                  {current.cta} <ChevronRight size={18} />
+                </Link>
+                <a
+                  href="https://wa.me/message/STEVTRHZLMTPJ1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-4 px-6 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm flex items-center gap-2 transition"
+                >
+                  <MessageCircle size={18} className="text-emerald-700" /> Finalise Quote on WhatsApp
+                </a>
               </div>
             </motion.div>
           </AnimatePresence>
+        </div>
+      </section>
+
+      {/* COVERS MOST BUYERS MISS */}
+      <section className="pb-20 px-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-2">
+              Beyond Basic Bumper-to-Bumper
+            </p>
+            <h2 className="font-serif text-3xl md:text-4xl text-emerald-950 font-bold">
+              Covers Most Policies Quietly Skip
+            </h2>
+            <p className="text-slate-600 text-sm mt-2 max-w-xl mx-auto">
+              Showrooms sell &ldquo;Zero Dep&rdquo; and stop there. These riders save ₹20,000–₹1,50,000+ when real-world
+              incidents happen.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {MISSED_COVERS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-serif text-lg font-bold text-emerald-950 mb-2">{item.title}</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-10 text-center">
+            <p className="text-xs text-slate-500">
+              Only need mandatory Third-Party liability?{' '}
+              <Link href="/tp-insurance" className="text-emerald-700 font-semibold hover:underline">
+                Get an instant TP policy in 5 mins →
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
     </main>

@@ -154,7 +154,7 @@ export default function TpInsuranceClient() {
 
             <p className="text-slate-600 text-lg leading-relaxed max-w-2xl">
               Third-Party (TP) rates are <strong className="text-slate-900">100% government-fixed by IRDAI</strong>—the
-              price is identical everywhere. Get your official <strong className="text-slate-900">Tata AIG / IndusInd</strong>{' '}
+              price is identical everywhere. Get your official partner-insurer
               policy PDF straight on WhatsApp in minutes, without telemarketer spam.
             </p>
 
@@ -356,7 +356,7 @@ export default function TpInsuranceClient() {
 
                   <div className="flex items-center justify-center gap-2 text-xs text-slate-500 pt-1">
                     <Lock className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Pay directly to Tata AIG / IndusInd. Zero telemarketing calls.</span>
+                    <span>Pay the insurer directly via official link. Zero telemarketing calls.</span>
                   </div>
                 </form>
               ) : (

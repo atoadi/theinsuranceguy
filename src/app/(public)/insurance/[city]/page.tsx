@@ -89,7 +89,7 @@ export default async function CityInsurancePage({ params }: Props) {
     },
     {
       q: `Can I buy new car insurance outside the ${cityName} dealership for an XEV 9S or XUV 7XO?`,
-      a: `Yes. Under IRDAI rules, showroom insurance is optional. Direct Tata AIG / IndusInd quotes typically save ₹15,000–₹25,000 over inflated dealership quotes while keeping full Return to Invoice (RTI), Engine Secure, and cashless claim support in ${cityName}.`,
+      a: `Yes. Under IRDAI rules, showroom insurance is optional. Curated direct-insurer quotes typically save ₹15,000–₹25,000 over inflated dealership quotes while keeping full Return to Invoice (RTI), Engine Secure, and cashless claim support in ${cityName}.`,
     },
     {
       q: `Are cashless garages available in ${cityName} for outside policies?`,
@@ -224,8 +224,8 @@ export default async function CityInsurancePage({ params }: Props) {
               Third-Party (TP) Rates in {cityName} (Incl. 18% GST)
             </h2>
             <p className="text-sm text-slate-600 mb-5">
-              IRDAI Third-Party premiums are identical across every insurer in {cityName}. Pay the official Tata AIG /
-              IndusInd link directly and get your Vahan-synced PDF in minutes.
+              IRDAI Third-Party premiums are identical across every insurer in {cityName}. Pay the official partner insurer
+              link directly and get your Vahan-synced PDF in minutes.
             </p>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between py-2 border-b border-slate-100">
@@ -258,7 +258,7 @@ export default async function CityInsurancePage({ params }: Props) {
               </h2>
               <p className="text-sm text-emerald-100/85 mb-5">
                 Buying an <strong>XEV 9S</strong>, <strong>XUV 7XO</strong>, or new SUV in {cityName}? Don&apos;t pay
-                showroom markups without checking real Tata AIG benchmarks first:
+                showroom markups without checking real market benchmarks first:
               </p>
               <ul className="space-y-2.5 text-sm text-emerald-100">
                 <li className="flex items-start gap-2">
