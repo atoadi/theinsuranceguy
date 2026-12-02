@@ -1,5 +1,7 @@
 import { MetadataRoute } from 'next';
 import { createClient } from '@supabase/supabase-js';
+import { MAJOR_CITY_META, toCitySlug } from '@/lib/city-seo-data';
+import { STATIC_RESOURCES } from '@/lib/static-resources';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.theinsuranceguy.in';
@@ -15,28 +17,49 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Clean up: unique, lowercase, and handle URL-safe encoding
   const uniqueCities = Array.from(new Set(cities?.map(item => item.c?.toLowerCase().trim()).filter(Boolean)));
 
-  // 2. CITY URL GENERATION (The Virtual Engine)
+  // 2. GARAGE CITY URL GENERATION
   const cityUrls = uniqueCities.map((city) => ({
-    // Use encodeURIComponent to handle cities with spaces correctly
     url: `${baseUrl}/garages/${encodeURIComponent(city!)}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.6,
   }));
 
+  // 3. PROGRAMMATIC INSURANCE CITY PAGES
+  const insuranceCitySlugs = Array.from(
+    new Set([...Object.keys(MAJOR_CITY_META), ...uniqueCities.map((c) => toCitySlug(c!))])
+  );
+  const insuranceCityUrls = insuranceCitySlugs.map((slug) => ({
+    url: `${baseUrl}/insurance/${encodeURIComponent(slug)}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly' as const,
+    priority: 0.8,
+  }));
+
   const { data: blogs } = await supabase.from('blogs').select('slug, updated_at').eq('is_published', true);
 
-  // 3. BLOG URL GENERATION
-  const blogUrls = (blogs || []).map((post) => ({
-    url: `${baseUrl}/resources/${post.slug}`,
-    lastModified: new Date(post.updated_at || new Date()),
+  // 4. BLOG URL GENERATION
+  const blogMap = new Map<string, string>();
+  for (const p of STATIC_RESOURCES) {
+    blogMap.set(p.slug, p.updated_at || new Date().toISOString());
+  }
+  for (const post of blogs || []) {
+    blogMap.set(post.slug, post.updated_at || new Date().toISOString());
+  }
+  const blogUrls = Array.from(blogMap.entries()).map(([slug, updated]) => ({
+    url: `${baseUrl}/resources/${slug}`,
+    lastModified: new Date(updated),
     changeFrequency: 'weekly' as const,
     priority: 0.7,
   }));
 
-  // 4. CORE PAGES
+  // 5. CORE PAGES
   const corePages: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 },
+    { url: `${baseUrl}/tp-insurance`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/new-car-audit`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/calculator`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/insurance`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/garages`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/emergency`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     { url: `${baseUrl}/resources`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
@@ -46,5 +69,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/terms`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
   ];
 
-  return [...corePages, ...blogUrls, ...cityUrls];
+  return [...corePages, ...insuranceCityUrls, ...blogUrls, ...cityUrls];
 }

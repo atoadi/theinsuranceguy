@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Clock, Calendar, Tag, ChevronRight, ShieldCheck } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
 import ShareButtons from '@/components/ui/ShareButtons';
+import { STATIC_RESOURCES } from '@/lib/static-resources';
 
 const getSupabase = () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -19,13 +20,10 @@ export const revalidate = 60; // ISR
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const supabase = getSupabase();
-  if (!supabase) return { title: 'Article Not Found' };
-
-  const { data: post } = await supabase
-    .from('blogs')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  const dbPost = supabase
+    ? (await supabase.from('blogs').select('*').eq('slug', slug).single()).data
+    : null;
+  const post = (dbPost && dbPost.is_published ? dbPost : null) || STATIC_RESOURCES.find((p) => p.slug === slug);
 
   if (!post || !post.is_published) return { title: 'Article Not Found' };
 
@@ -48,44 +46,47 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // 2. STATIC PARAMS
 export async function generateStaticParams() {
   const supabase = getSupabase();
-  if (!supabase) return [];
+  const data = supabase
+    ? (await supabase.from('blogs').select('slug').eq('is_published', true)).data
+    : null;
 
-  const { data } = await supabase
-    .from('blogs')
-    .select('slug')
-    .eq('is_published', true);
-
-  return (data || []).map((post) => ({
-    slug: post.slug,
-  }));
+  const slugs = new Set<string>(STATIC_RESOURCES.map((p) => p.slug));
+  for (const post of data || []) {
+    slugs.add(post.slug);
+  }
+  return Array.from(slugs).map((slug) => ({ slug }));
 }
 
 // 3. THE PAGE COMPONENT
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const supabase = getSupabase();
-  if (!supabase) notFound();
 
-  // Fetch current post
-  const { data: post } = await supabase
-    .from('blogs')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  const dbPost = supabase
+    ? (await supabase.from('blogs').select('*').eq('slug', slug).single()).data
+    : null;
+  const post = (dbPost && dbPost.is_published ? dbPost : null) || STATIC_RESOURCES.find((p) => p.slug === slug);
 
   if (!post || !post.is_published) {
     notFound();
   }
 
   // Fetch "Read This Next" post
-  const { data: allPosts } = await supabase
-    .from('blogs')
-    .select('slug, title, excerpt')
-    .eq('is_published', true)
-    .order('created_at', { ascending: false });
+  const dbAllPosts = supabase
+    ? (await supabase.from('blogs').select('slug, title, excerpt').eq('is_published', true).order('created_at', { ascending: false })).data
+    : null;
+  const seen = new Set((dbAllPosts || []).map((p) => p.slug));
+  const allPosts = [
+    ...(dbAllPosts || []),
+    ...STATIC_RESOURCES.filter((p) => !seen.has(p.slug)).map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      excerpt: p.excerpt,
+    })),
+  ];
 
   let nextPost = null;
-  if (allPosts && allPosts.length > 1) {
+  if (allPosts.length > 1) {
     const currentIndex = allPosts.findIndex((p) => p.slug === slug);
     nextPost = allPosts[(currentIndex + 1) % allPosts.length];
   }

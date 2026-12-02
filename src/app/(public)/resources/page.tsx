@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
+import { STATIC_RESOURCES } from '@/lib/static-resources';
 
 const getSupabase = () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -37,6 +38,9 @@ export default async function ResourcesPage() {
     }
     if (data) posts = data;
   }
+
+  const seenSlugs = new Set(posts.map((p) => p.slug));
+  posts = [...posts, ...STATIC_RESOURCES.filter((p) => !seenSlugs.has(p.slug))];
 
   return (
     <main className="pt-20 min-h-screen bg-slate-50">
