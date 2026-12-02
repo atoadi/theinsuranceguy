@@ -190,25 +190,25 @@ export default async function ModelCityOnRoadPage({ params }: Props) {
           {/* RIGHT COLUMN: CONVERSION BOX */}
           <div className="lg:col-span-5 bg-emerald-950 text-white rounded-3xl p-7 shadow-xl space-y-5">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
-              <ShieldCheck className="w-4 h-4" /> Zero Spam • Direct Insurer Link
+              <ShieldCheck className="w-4 h-4" /> Direct Insurer Payment • Zero Spam
             </div>
 
             <h2 className="font-serif text-2xl font-bold leading-snug">
-              Don&apos;t Overpay {city.name} Showroom Insurance on Your {model.name}
+              Compare {model.name} Insurance in {city.name}
             </h2>
 
             <ul className="space-y-2.5 text-xs text-emerald-100/90">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span>Full Return to Invoice (RTI), Zero Dep, Engine/Battery &amp; Consumables</span>
+                <span>Return to Invoice (RTI), Zero Dep, Engine/Battery &amp; Consumables</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span>Pay the insurer directly via official payment link — zero call-center spam</span>
+                <span>Pay the insurer directly via official link with dedicated claim support</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span>Get your indicative breakup &amp; finalise exact quote today</span>
+                <span>Get your indicative quote &amp; finalise exact pricing today</span>
               </li>
             </ul>
 

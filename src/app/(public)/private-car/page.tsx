@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CheckCircle2,
-  ShieldCheck,
   ChevronRight,
   Car,
   Fuel,
@@ -34,36 +33,36 @@ const CONTENT: Record<
   }
 > = {
   new: {
-    title: 'New Car Protection',
-    desc: 'Dealerships quote inflated lump sums while quietly skipping high-value riders. Get an official line-by-line policy built for 100% claim protection.',
+    title: 'New Car Insurance',
+    desc: 'Dealerships hand you a single lump-sum figure and skip key riders. Get a clean policy breakup where every rupee and add-on is clear before delivery.',
     features: [
-      { bold: 'Return to Invoice (RTI)', text: 'Receive full on-road invoice value (including RTO & GST) in total loss or theft.' },
-      { bold: 'Zero Depreciation + Consumables', text: '100% payout on fiber, glass, metal, nuts, bolts, engine oil & coolant.' },
-      { bold: 'Engine & Battery Protect', text: 'Protects against monsoon hydrostatic lock and EV high-voltage battery water ingress.' },
+      { bold: 'Return to Invoice (RTI)', text: 'Covers your full on-road invoice value (including road tax and GST) in theft or total loss.' },
+      { bold: 'Zero Depreciation + Consumables', text: 'Full payout on metal, fiber, glass, engine oil, coolant and fasteners.' },
+      { bold: 'Engine & EV Battery Protect', text: 'Covers flood hydrostatic lock and EV battery water ingress.' },
     ],
-    cta: 'Compare New Car Options',
+    cta: 'Compare New Car Quotes',
     href: '/calculator',
   },
   used: {
-    title: 'Used Car Shield',
-    desc: 'Buying a pre-owned car? Never blindly trust the previous owner’s leftover policy—hidden deductibles or wrong NCB declarations can void claims.',
+    title: 'Used Car Insurance',
+    desc: 'Never rely on the previous owner’s leftover policy. Hidden deductibles or mismatched NCB can stall a claim right when you need it.',
     features: [
-      { bold: 'RC & Policy Transfer Support', text: 'Smooth endorsement paperwork so your name and NCB match your RC.' },
-      { bold: 'Pre-Existing Damage Inspection', text: 'Guided inspection so there are zero surprises when a claim arises.' },
-      { bold: 'Unlock Zero Dep (Up to 7 Yrs)', text: 'Eligible pre-owned cars get Zero Depreciation & Consumables protection.' },
+      { bold: 'Name & RC Endorsement', text: 'We handle the ownership transfer on your policy cleanly.' },
+      { bold: 'Guided Inspection', text: 'Simple inspection process so pre-existing marks are documented properly.' },
+      { bold: 'Zero Dep Eligibility', text: 'Available for eligible pre-owned cars up to 7 years old.' },
     ],
     cta: 'Get Used Car Quote',
     href: '/diamond-wizard?mode=used',
   },
   rollover: {
-    title: 'Rollover & Renewal Audit',
-    desc: 'Switching insurers or renewing? Most apps slash your IDV just to look cheap—leaving you lakhs short during a major loss.',
+    title: 'Rollover & Renewal',
+    desc: 'Renewing online often slashes your IDV just to make the price look lower. We calibrate your real market IDV and strip duplicate covers.',
     features: [
-      { bold: 'IDV & NCB Calibration', text: 'Verify true market IDV and protect your 20%–50% No Claim Bonus.' },
-      { bold: 'Strip Useless Duplicate Covers', text: 'Skip redundant RSA or duplicate ₹15L PA cover if you already hold one.' },
-      { bold: 'Zero Telemarketer Spam', text: 'One dedicated advisor on WhatsApp—never sold to 20 call centers.' },
+      { bold: 'True Market IDV & NCB', text: 'Protect your 20% to 50% No Claim Bonus and keep your insured value accurate.' },
+      { bold: 'No Duplicate Riders', text: 'Remove redundant RSA or duplicate ₹15L Personal Accident cover if you already hold one.' },
+      { bold: 'Single Point of Contact', text: 'One advisor on WhatsApp for renewals and claims—no call-center spam.' },
     ],
-    cta: 'Audit My Renewal',
+    cta: 'Check Renewal Options',
     href: '/diamond-wizard?mode=renewal',
   },
 };
@@ -72,32 +71,32 @@ const MISSED_COVERS = [
   {
     icon: Car,
     title: 'Daily Allowance Plus',
-    desc: 'Pays a daily cash/cab allowance while your car sits at the workshop for approved repairs—so you aren’t stranded.',
+    desc: 'Pays a daily cab or rental allowance while your car is in the workshop for an approved repair.',
   },
   {
     icon: Fuel,
     title: 'Misfuelling Cover',
-    desc: 'Accidentally filled petrol in a diesel tank (or vice versa)? Covers fuel system flushing and pump damage.',
+    desc: 'Accidentally filled petrol in a diesel car or vice versa? Covers fuel tank flushing and pump repairs.',
   },
   {
     icon: Droplets,
     title: 'Engine & Hydrostatic Lock',
-    desc: 'Base policies reject flood-seized engines as consequential damage. Engine Secure covers pistons, rods & crankshaft.',
+    desc: 'Base policies exclude flood-seized engines. Engine Secure covers pistons, connecting rods and crankshaft.',
   },
   {
     icon: Zap,
     title: 'EV Battery & Charger Cover',
-    desc: 'Covers water ingress, short-circuit & accidental damage to EV battery packs and home wallbox chargers.',
+    desc: 'Covers water ingress, short-circuits and accidental damage to EV battery packs and home chargers.',
   },
   {
     icon: KeyRound,
-    title: 'Key, Lock & Tyre/Rim Secure',
-    desc: 'Smart key fobs and alloy/run-flat tyres cost ₹25,000–₹75,000+. Covered without losing your base NCB.',
+    title: 'Key, Lock & Tyre Secure',
+    desc: 'Smart key fobs and alloy/run-flat tyres can cost ₹25,000–₹75,000+. Covered without losing base NCB.',
   },
   {
     icon: Wrench,
     title: 'Consumables + NCB Protect',
-    desc: 'Pays for oils, coolants, AC gas & fasteners during repairs, and preserves your 20%–50% NCB after an eligible claim.',
+    desc: 'Covers oils, coolants and AC gas during repairs, and keeps your 20%–50% NCB intact after an eligible claim.',
   },
 ];
 
@@ -109,16 +108,14 @@ export default function PrivateCarPage() {
     <main className="pt-20 min-h-screen bg-slate-50">
       {/* HERO */}
       <section className="text-center pt-20 pb-14 px-6 bg-white border-b border-slate-100">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold uppercase tracking-wider mb-5">
-          <ShieldCheck className="w-4 h-4 text-emerald-700" />
-          Curated Car Insurance • Zero Spam Advisory
-        </div>
+        <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-4">
+          Private Car Insurance
+        </p>
         <h1 className="text-4xl md:text-7xl font-serif text-emerald-950 mb-6 tracking-tight">
-          Car Insurance, Built Right.
+          Car Insurance That Pays.
         </h1>
         <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-          Whether it&apos;s a brand-new SUV, a pre-owned buy, or an annual rollover—we strip dealer padding and build
-          policies that actually pay out at claim time.
+          New car, pre-owned buy, or annual renewal. Clear coverage without dealer markups or call-center spam.
         </p>
 
         {/* GLIDER NAV */}
@@ -196,14 +193,14 @@ export default function PrivateCarPage() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-2">
-              Beyond Basic Bumper-to-Bumper
+              Optional Add-Ons Worth Knowing
             </p>
             <h2 className="font-serif text-3xl md:text-4xl text-emerald-950 font-bold">
-              Covers Most Policies Quietly Skip
+              Coverages Most Buyers Miss
             </h2>
             <p className="text-slate-600 text-sm mt-2 max-w-xl mx-auto">
-              Showrooms sell &ldquo;Zero Dep&rdquo; and stop there. These riders save ₹20,000–₹1,50,000+ when real-world
-              incidents happen.
+              Standard quotes stop at Zero Dep. These add-ons protect you from the unexpected workshop bills that catch
+              most owners off guard.
             </p>
           </div>
 
@@ -224,9 +221,9 @@ export default function PrivateCarPage() {
 
           <div className="mt-10 text-center">
             <p className="text-xs text-slate-500">
-              Only need mandatory Third-Party liability?{' '}
+              Only need mandatory Third-Party cover?{' '}
               <Link href="/tp-insurance" className="text-emerald-700 font-semibold hover:underline">
-                Get an instant TP policy in 5 mins →
+                Get an instant TP policy →
               </Link>
             </p>
           </div>

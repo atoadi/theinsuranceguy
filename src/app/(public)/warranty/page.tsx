@@ -25,66 +25,66 @@ interface CoverageSystem {
 const COVERAGE_MATRIX: CoverageSystem[] = [
   {
     id: 'tech',
-    system: 'Interior Tech, Displays & Electronic Sensors',
+    system: 'Interior Displays, Infotainment & Sensors',
     covered: [
-      'Digital instrument clusters, infotainment displays & cabin control modules',
-      'All electronic safety & driving-dynamics sensors (ABS wheel speed, airbag & tensioner units)',
-      'ECU, fuel-system sensors, air mass flow meter & electromechanical controllers',
+      'Digital instrument clusters, touchscreens and cabin control modules',
+      'Electronic safety sensors, airbag control units and belt tensioners',
+      'Engine control unit (ECU), fuel sensors and air mass flow meter',
     ],
     excluded: [
-      'Physical screen cracks from external impact or liquid spills',
-      'Aftermarket non-OEM wiring modifications',
+      'Physical screen cracks from impact or liquid spills',
+      'Aftermarket wiring or non-OEM accessories',
     ],
   },
   {
     id: 'engine',
-    system: 'Engine & Turbocharger Internals',
+    system: 'Engine & Turbocharger',
     covered: [
-      'Cylinder head, head gasket, oil pump, crankshaft, camshaft, pistons & connecting rods',
-      'Timing gears, belts/chains, inlet & exhaust manifolds, internal oil seals',
-      'Factory-fitted turbocharger, intercooler units, EGR valve & actuator',
+      'Cylinder head, head gasket, oil pump, crankshaft, camshaft, pistons and connecting rods',
+      'Timing gears, belts, chains, manifolds and internal oil seals',
+      'Factory-fitted turbocharger, intercooler units, EGR valve and actuator',
     ],
     excluded: [
-      'Failures caused by starvation of lubrication or running low on engine oil',
-      'Auxiliary drive belts & burnt/pitted valves',
+      'Damage from running low on engine oil or lubrication starvation',
+      'Auxiliary drive belts, burnt or pitted valves',
     ],
   },
   {
     id: 'gearbox',
-    system: 'Gearbox (Manual & Automatic) & Differential',
+    system: 'Manual & Automatic Gearbox, Differential',
     covered: [
-      'Manual: Gears, shafts, synchromesh hubs & rings, selectors, transfer gears',
-      'Automatic: Shafts, gears, brake bands, oil pump bushes, valve body, drive plate',
-      'Differential units, crown wheel & pinion, constant velocity (CV) joints & propeller shaft',
+      'Manual gearbox gears, shafts, synchromesh hubs, rings and selectors',
+      'Automatic gearbox shafts, gears, brake bands, valve body and drive plate',
+      'Differential units, crown wheel, pinion, CV joints and propeller shaft',
     ],
     excluded: [
-      'Worn or burnt-out clutch plates & frictional plates (normal wear & tear)',
-      'Failures due to lubrication starvation or overloading/abuse',
+      'Normal wear on clutch plates and frictional plates',
+      'Lubrication starvation or overloading damage',
     ],
   },
   {
     id: 'brakes',
-    system: 'Braking, Steering, Cooling & HVAC',
+    system: 'Braking, Steering, Cooling & AC',
     covered: [
-      'ABS pump, hydraulic modulator, master cylinder, brake booster & vacuum pump',
-      'Steering rack & pinion, steering box, column, power steering pump & pressure pipes',
-      'Radiator, water pump, thermostat, engine oil cooler & all internal HVAC components',
+      'ABS pump, hydraulic modulator, master cylinder, brake booster and wheel speed sensors',
+      'Steering rack and pinion, column, power steering pump and pressure pipes',
+      'Radiator, water pump, thermostat, oil cooler and all internal HVAC components',
     ],
     excluded: [
-      'Wear items: brake pads, brake discs, brake drums, shoes & liners',
-      'Overheating, corrosion, or external accidental impact to AC condenser',
+      'Consumable wear parts: brake pads, discs, drums, shoes and liners',
+      'Overheating, corrosion or accidental impact to the AC condenser',
     ],
   },
   {
     id: 'suspension',
-    system: 'Suspension & Wear Exclusions (Full Transparency)',
+    system: 'Suspension & Wear Exclusions',
     covered: [
-      'Self-leveling suspension unit, displacer unit, regulator valve & shock absorbers (mechanical failure)',
-      'Strut assembly, springs & ball/swivel joints (covered against sudden breakdown)',
+      'Self-leveling suspension unit, displacer unit, regulator valve and shock absorbers',
+      'Strut assembly, springs and ball/swivel joints against sudden mechanical failure',
     ],
     excluded: [
-      'Upper & lower wishbones, control arms & wheel bearings',
-      'Normal age-related wear & tear, alignment/bushes & rubber mounts',
+      'Upper and lower wishbones, control arms and wheel bearings',
+      'Regular wear and tear, alignment bushes and rubber mounts',
     ],
   },
 ];
@@ -97,17 +97,16 @@ export default function WarrantyPage() {
     <main className="pt-20 min-h-screen bg-slate-50">
       {/* HERO */}
       <section className="text-center pt-20 pb-14 px-6 bg-white border-b border-slate-100">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold uppercase tracking-wider mb-5">
-          <ShieldCheck className="w-4 h-4 text-emerald-700" />
-          Curated Mechanical &amp; Electronic Breakdown Shield
-        </div>
+        <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-4">
+          Extended Warranty
+        </p>
         <h1 className="text-4xl md:text-7xl font-serif text-emerald-950 mb-6 tracking-tight">
-          Protect your machine.
+          Extended Warranty, Explained Properly.
         </h1>
         <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-          Modern cars are rolling computers. One failed infotainment unit, sensor array, or turbocharger out of OEM
-          warranty costs ₹80,000–₹4,00,000+. We cover what actually fails—including luxury SUVs like Land Rover, BMW, and
-          EVs.
+          Once your factory warranty expires, a single gearbox, turbo, or infotainment sensor failure can easily cross
+          ₹1 lakh. We cover the mechanical and electronic parts that actually break, up to luxury cars like Land Rover
+          and BMW.
         </p>
 
         {/* TOGGLE SWITCH */}
@@ -119,7 +118,7 @@ export default function WarrantyPage() {
             }`}
           >
             {plan === 'std' && <motion.div layoutId="toggle-bg" className="absolute inset-0 bg-white rounded-full" />}
-            <span className="relative z-20">Standard (&lt; ₹50L)</span>
+            <span className="relative z-20">Cars Under ₹50L</span>
           </button>
 
           <button
@@ -152,38 +151,34 @@ export default function WarrantyPage() {
                       <ShieldCheck size={32} />
                     </div>
                     <div>
-                      <h2 className="text-3xl font-serif text-slate-900">The Standard Shield</h2>
-                      <p className="text-sm text-slate-500">SUVs, sedans &amp; EVs under ₹50L ex-showroom</p>
+                      <h2 className="text-3xl font-serif text-slate-900">Standard Car Coverage</h2>
+                      <p className="text-sm text-slate-500">1, 2 or 3 year extensions for cars &amp; SUVs under ₹50L</p>
                     </div>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    1, 2 &amp; 3 Year Extensions
-                  </span>
                 </div>
 
                 <div className="grid md:grid-cols-3 gap-6 mb-10">
                   <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
                     <Cpu className="w-5 h-5 text-emerald-700 mb-2" />
-                    <h3 className="font-bold text-slate-900 text-sm mb-1.5">Displays &amp; All Sensors</h3>
+                    <h3 className="font-bold text-slate-900 text-sm mb-1.5">Screens &amp; Sensors</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Covers interior touchscreens, digital clusters, ADAS/ABS sensors, and control modules beyond basic
-                      mechanical lists.
+                      Infotainment displays, digital clusters and cabin electronics are covered alongside core safety
+                      sensors.
                     </p>
                   </div>
                   <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
                     <Gauge className="w-5 h-5 text-emerald-700 mb-2" />
-                    <h3 className="font-bold text-slate-900 text-sm mb-1.5">Engine, Gearbox &amp; Turbo</h3>
+                    <h3 className="font-bold text-slate-900 text-sm mb-1.5">Engine &amp; Gearbox</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      Full internal mechanical &amp; electrical breakdown for MT/AT gearboxes, injectors, ECU, and turbo
-                      units.
+                      Covers internal engine parts, manual and automatic transmissions, turbochargers, injectors and ECU.
                     </p>
                   </div>
                   <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70">
                     <Zap className="w-5 h-5 text-emerald-700 mb-2" />
-                    <h3 className="font-bold text-slate-900 text-sm mb-1.5">EV Systems Ready</h3>
+                    <h3 className="font-bold text-slate-900 text-sm mb-1.5">EV Electronics</h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      High-voltage battery carries OEM manufacturer warranty; our shield covers onboard EV electronics,
-                      sensors &amp; cabin hardware.
+                      Your OEM already warranties the main EV battery pack; this covers onboard electronics, sensors and
+                      modules.
                     </p>
                   </div>
                 </div>
@@ -219,36 +214,33 @@ export default function WarrantyPage() {
                       <Star size={32} />
                     </div>
                     <div>
-                      <h2 className="text-3xl font-serif">The Luxury &amp; Flagship Shield</h2>
+                      <h2 className="text-3xl font-serif">Luxury Car Coverage</h2>
                       <p className="text-sm text-emerald-200/80">
-                        Built for Land Rover, BMW, Mercedes-Benz, Audi &amp; flagship SUVs (&gt; ₹50L)
+                        For Land Rover, BMW, Mercedes-Benz, Audi &amp; SUVs above ₹50L
                       </p>
                     </div>
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                    Real Client Proof: Land Rover Covered
-                  </span>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6 mb-10 text-sm text-emerald-100/90">
                   <div className="space-y-3">
                     <div className="flex gap-3">
                       <CheckCircle2 className="text-emerald-400 shrink-0" size={18} />
-                      <span>Air suspension compressors, self-leveling units &amp; electronic modules</span>
+                      <span>Air suspension compressors, self-leveling units and electronic modules</span>
                     </div>
                     <div className="flex gap-3">
                       <CheckCircle2 className="text-emerald-400 shrink-0" size={18} />
-                      <span>Dual-screen cockpits, ADAS sensors, matrix control units &amp; HVAC</span>
+                      <span>Dual-screen cockpits, ADAS sensors, matrix control units and HVAC</span>
                     </div>
                   </div>
                   <div className="space-y-3">
                     <div className="flex gap-3">
                       <CheckCircle2 className="text-emerald-400 shrink-0" size={18} />
-                      <span>Authorized OEM workshop repairs with zero aftermarket compromises</span>
+                      <span>Repairs at authorized OEM workshops with genuine parts</span>
                     </div>
                     <div className="flex gap-3">
                       <CheckCircle2 className="text-emerald-400 shrink-0" size={18} />
-                      <span>Transferable on resale (intimation within 30 days) — boosts resale value</span>
+                      <span>Transfers to the next buyer if you sell the car (30-day intimation)</span>
                     </div>
                   </div>
                 </div>
@@ -265,18 +257,18 @@ export default function WarrantyPage() {
         </div>
       </section>
 
-      {/* INTERACTIVE POLICY WORDING BREAKDOWN */}
+      {/* COVERAGE BREAKDOWN */}
       <section className="pb-20 px-6">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-700 mb-2">
-              Official Policy Wording Breakdown
+              Policy Wording Breakdown
             </p>
             <h2 className="font-serif text-3xl md:text-4xl text-emerald-950 font-bold">
-              What&apos;s Covered vs. What&apos;s Excluded
+              What&apos;s Covered vs. What Isn&apos;t
             </h2>
             <p className="text-slate-600 text-sm mt-2 max-w-xl mx-auto">
-              Tap any system below to inspect real covered components and transparent exclusions before you buy.
+              Open any section to see the exact covered components and exclusions from the policy wording.
             </p>
           </div>
 
@@ -303,7 +295,7 @@ export default function WarrantyPage() {
                     <div className="px-6 pb-6 pt-2 border-t border-slate-100 grid md:grid-cols-2 gap-6">
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3">
-                          Covered Under Breakdown
+                          Covered
                         </p>
                         <ul className="space-y-2.5 text-sm text-slate-700">
                           {item.covered.map((c) => (
@@ -316,7 +308,7 @@ export default function WarrantyPage() {
                       </div>
                       <div>
                         <p className="text-xs font-bold uppercase tracking-wider text-rose-700 mb-3">
-                          Not Covered (Exclusions)
+                          Not Covered
                         </p>
                         <ul className="space-y-2.5 text-sm text-slate-600">
                           {item.excluded.map((e) => (
