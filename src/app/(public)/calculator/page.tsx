@@ -1,6 +1,7 @@
 import React from "react";
 import { getCalculatorData } from "@/lib/calculator-data";
 import QuoteCalculatorClient from "@/components/calculator/QuoteCalculatorClient";
+import CalculatorCashlessGarages from "@/components/calculator/CalculatorCashlessGarages";
 import ModelRtoRequestCard from "@/components/calculator/ModelRtoRequestCard";
 
 export const revalidate = 3600;
@@ -35,6 +36,8 @@ export default async function CalculatorPage({
         initialModel={params.model}
         initialCity={params.city}
       />
+
+      <CalculatorCashlessGarages initialCity={params.city} />
 
       <ModelRtoRequestCard />
     </main>

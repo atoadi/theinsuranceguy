@@ -104,12 +104,18 @@ export async function sendTelegramLead(data: any) {
 }
 
 // --- 2. EXISTING: GARAGE FETCHING ---
-export async function getGarages(city: string, brand: string, searchTerm: string) {
+export async function getGarages(
+  city: string,
+  brand: string,
+  searchTerm: string,
+  insurer: 'tata_aig' | 'indusind' | 'all' = 'all'
+) {
   try {
-    let query = supabase.from('garages').select('*').limit(50);
+    let query = supabase.from('garages').select('*').limit(60);
+    if (insurer && insurer !== 'all') query = query.eq('insurer', insurer);
     if (city) query = query.ilike('c', city);
-    if (brand) query = query.ilike('b', brand);
-    if (searchTerm) query = query.or(`n.ilike.%${searchTerm}%,c.ilike.%${searchTerm}%,a.ilike.%${searchTerm}%`);
+    if (brand) query = query.ilike('b', `%${brand}%`);
+    if (searchTerm) query = query.or(`n.ilike.%${searchTerm}%,c.ilike.%${searchTerm}%,a.ilike.%${searchTerm}%,pincode.ilike.%${searchTerm}%`);
     const { data } = await query;
     return data || [];
   } catch (err) { return []; }

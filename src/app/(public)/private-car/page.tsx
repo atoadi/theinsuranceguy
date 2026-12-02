@@ -91,12 +91,12 @@ const MISSED_COVERS = [
   {
     icon: KeyRound,
     title: 'Key, Lock & Tyre Secure',
-    desc: 'Smart key fobs and alloy/run-flat tyres can cost ₹25,000–₹75,000+. Covered without losing base NCB.',
+    desc: 'Covers replacement of smart keys, locksets, and damaged tyres or alloy rims without affecting your base claim history.',
   },
   {
     icon: Wrench,
-    title: 'Consumables + NCB Protect',
-    desc: 'Covers oils, coolants and AC gas during repairs, and keeps your 20%–50% NCB intact after an eligible claim.',
+    title: 'Consumables Cover',
+    desc: 'Pays for engine oil, coolants, AC gas, nuts, bolts, and washers during an approved repair.',
   },
 ];
 

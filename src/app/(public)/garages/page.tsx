@@ -11,9 +11,12 @@ interface Garage {
   c: string;
   p: string;
   a?: string;
+  insurer?: string;
+  vehicle_type?: string;
 }
 
 export default function GaragesPage() {
+  const [insurer, setInsurer] = useState<'tata_aig' | 'indusind'>('tata_aig');
   const [search, setSearch] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('');
@@ -37,7 +40,7 @@ export default function GaragesPage() {
       setIsLoading(true);
       setHasSearched(true);
       
-      const data = await getGarages(selectedCity, selectedBrand, search);
+      const data = await getGarages(selectedCity, selectedBrand, search, insurer);
       setResults(data);
       setIsLoading(false);
     };
@@ -47,7 +50,7 @@ export default function GaragesPage() {
     }, 500); // Debounce to prevent too many requests
 
     return () => clearTimeout(timeoutId);
-  }, [search, selectedCity, selectedBrand]);
+  }, [search, selectedCity, selectedBrand, insurer]);
 
   const resetFilters = () => {
     setSearch('');
@@ -81,7 +84,35 @@ export default function GaragesPage() {
         {/* --- SEARCH HEADER --- */}
         <div className="bg-white rounded-[48px] shadow-2xl border border-slate-100 mb-10 relative z-50">
           <div className="p-8 md:p-14 pt-12 relative">
-            <h1 className="text-4xl font-bold mb-2">Verified Networks</h1>
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <h1 className="text-4xl font-bold">Verified Networks</h1>
+
+              {/* INSURER TOGGLE */}
+              <div className="inline-flex bg-slate-100 p-1 rounded-full border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setInsurer('tata_aig')}
+                  className={`px-5 py-2 rounded-full text-xs font-bold transition ${
+                    insurer === 'tata_aig'
+                      ? 'bg-emerald-700 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Tata AIG (ASCs)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInsurer('indusind')}
+                  className={`px-5 py-2 rounded-full text-xs font-bold transition ${
+                    insurer === 'indusind'
+                      ? 'bg-emerald-700 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  IndusInd
+                </button>
+              </div>
+            </div>
             
             {/* ACTIVE FILTERS BAR */}
             <div className="flex flex-wrap items-center gap-2 mb-10 min-h-[32px]">

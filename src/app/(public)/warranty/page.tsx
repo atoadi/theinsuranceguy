@@ -101,12 +101,11 @@ export default function WarrantyPage() {
           Extended Warranty
         </p>
         <h1 className="text-4xl md:text-7xl font-serif text-emerald-950 mb-6 tracking-tight">
-          Extended Warranty, Explained Properly.
+          Extended Warranty.
         </h1>
         <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-          Once your factory warranty expires, a single gearbox, turbo, or infotainment sensor failure can easily cross
-          ₹1 lakh. We cover the mechanical and electronic parts that actually break, up to luxury cars like Land Rover
-          and BMW.
+          Mechanical and electronic protection once your factory warranty ends. Covers engines, gearboxes, infotainment
+          displays, and sensors across mainstream and luxury vehicles including Land Rover and BMW.
         </p>
 
         {/* TOGGLE SWITCH */}
