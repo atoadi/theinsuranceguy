@@ -98,7 +98,7 @@ export default function GaragesPage() {
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Tata AIG (ASCs)
+                  Tata AIG
                 </button>
                 <button
                   type="button"

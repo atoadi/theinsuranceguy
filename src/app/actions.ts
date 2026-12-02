@@ -104,6 +104,15 @@ export async function sendTelegramLead(data: any) {
 }
 
 // --- 2. EXISTING: GARAGE FETCHING ---
+const BRAND_ALIASES: Record<string, string[]> = {
+  'MARUTI SUZUKI': ['MARUTI'],
+  'KIA MOTORS': ['KIA'],
+  'MG MOTOR': ['MG'],
+  'MERCEDES BENZ': ['MERCEDES'],
+  'LAND ROVER,JAGUAR': ['LAND ROVER', 'JAGUAR'],
+  'SKODA,VOLKSWAGEN': ['SKODA', 'VOLKSWAGEN'],
+};
+
 export async function getGarages(
   city: string,
   brand: string,
@@ -111,11 +120,29 @@ export async function getGarages(
   insurer: 'tata_aig' | 'indusind' | 'all' = 'all'
 ) {
   try {
-    let query = supabase.from('garages').select('*').limit(60);
+    let query = supabase.from('garages').select('*').ilike('vehicle_type', '%4W%').limit(60);
     if (insurer && insurer !== 'all') query = query.eq('insurer', insurer);
-    if (city) query = query.ilike('c', city);
-    if (brand) query = query.ilike('b', `%${brand}%`);
-    if (searchTerm) query = query.or(`n.ilike.%${searchTerm}%,c.ilike.%${searchTerm}%,a.ilike.%${searchTerm}%,pincode.ilike.%${searchTerm}%`);
+    if (city) {
+      const cUpper = city.trim().toUpperCase();
+      if (cUpper === 'BANGALORE' || cUpper === 'BENGALURU') {
+        query = query.or('c.ilike.%BANGALORE%,c.ilike.%BENGALURU%');
+      } else {
+        query = query.ilike('c', `%${city.trim()}%`);
+      }
+    }
+    if (brand) {
+      const bUpper = brand.trim().toUpperCase();
+      const aliases = BRAND_ALIASES[bUpper] || [bUpper];
+      if (aliases.length === 1) {
+        query = query.ilike('b', `%${aliases[0]}%`);
+      } else {
+        query = query.or(aliases.map((a) => `b.ilike.%${a}%`).join(','));
+      }
+    }
+    if (searchTerm) {
+      const s = searchTerm.trim();
+      query = query.or(`n.ilike.%${s}%,b.ilike.%${s}%,c.ilike.%${s}%,a.ilike.%${s}%,pincode.ilike.%${s}%`);
+    }
     const { data } = await query;
     return data || [];
   } catch (err) { return []; }

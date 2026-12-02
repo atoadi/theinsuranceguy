@@ -50,7 +50,7 @@ export default function CalculatorCashlessGarages({ initialCity }: { initialCity
             </p>
           </div>
           <span className="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-            Tata AIG ASC Network
+            Tata AIG Network
           </span>
         </div>
 
@@ -92,7 +92,7 @@ export default function CalculatorCashlessGarages({ initialCity }: { initialCity
               <div key={g.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/70 px-2.5 py-0.5 rounded-full">
-                    {g.b} ASC
+                    {g.b}
                   </span>
                   <h3 className="font-semibold text-sm text-slate-900 mt-2">{g.n}</h3>
                   {g.a && (
